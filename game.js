@@ -781,7 +781,8 @@ async function start() {
   $('play').disabled = true; setStatus('Conectando…');
   const name = ($('name').value.trim() || 'Jugador').slice(0, 14);
   try { localStorage.setItem('rv_name', name); localStorage.setItem('rv_cls', selCls); } catch (e) {}
-  let url = $('srv').value.trim();
+  let url = $('srv').value.trim() || new URLSearchParams(location.search).get('server') || '';
+  if (url && !/^wss?:\/\//.test(url)) url = 'wss://' + url.replace(/^https?:\/\//, '');
   if (!url) url = location.protocol === 'file:' ? 'ws://localhost:8080' : ((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
   try {
     me = newMe(selCls, name);

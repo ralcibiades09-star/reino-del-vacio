@@ -112,7 +112,58 @@ function spawnPoint() {
   return { x: map.spawn.x, y: map.spawn.y };
 }
 
+// ---------- Salas de PELEA 1 vs 1 (pelea.html) ----------
+// El anfitrión (slot 0) simula el combate; el servidor solo empareja y reenvía mensajes.
+const rooms = new Map(); // código -> { code, a, b, pub }
+const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+function newCode() {
+  for (let t = 0; t < 50; t++) {
+    let s = ''; for (let i = 0; i < 4; i++) s += CODE_CH[(Math.random() * CODE_CH.length) | 0];
+    if (!rooms.has(s)) return s;
+  }
+  return null;
+}
+function fightLeave(c) {
+  const r = c.room; if (!r) return;
+  c.room = null; rooms.delete(r.code);
+  const o = r.a === c ? r.b : r.a;
+  if (o) { o.room = null; send(o, { t: 'f_left' }); }
+}
+function fightStart(r) {
+  const i = c => ({ name: c.fname, cls: c.fcls });
+  send(r.a, { t: 'f_start', slot: 0, a: i(r.a), b: i(r.b) });
+  send(r.b, { t: 'f_start', slot: 1, a: i(r.a), b: i(r.b) });
+}
+function fightMsg(c, m) {
+  if (m.t === 'f_ping') { send(c, { t: 'f_pong' }); return; }
+  if (m.t === 'f_msg') {
+    const r = c.room; if (!r || !r.b) return;
+    const o = r.a === c ? r.b : r.a;
+    if (m.d && typeof m.d === 'object' && JSON.stringify(m.d).length < 4000) send(o, { t: 'f_msg', d: m.d });
+    return;
+  }
+  if (m.t !== 'f_create' && m.t !== 'f_quick' && m.t !== 'f_join') return;
+  fightLeave(c);
+  c.fname = String(m.name || 'Jugador').replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 12) || 'Jugador';
+  c.fcls = m.cls === 'archer' ? 'archer' : 'sword';
+  if (m.t === 'f_join') {
+    const r = rooms.get(String(m.code || '').toUpperCase().slice(0, 4));
+    if (!r) { send(c, { t: 'f_err', m: 'Sala no encontrada' }); return; }
+    if (r.b) { send(c, { t: 'f_err', m: 'La sala ya está llena' }); return; }
+    r.b = c; c.room = r; fightStart(r); return;
+  }
+  if (m.t === 'f_quick') {
+    for (const r of rooms.values()) if (r.pub && !r.b && r.a !== c) { r.b = c; c.room = r; fightStart(r); return; }
+  }
+  const code = newCode();
+  if (!code) { send(c, { t: 'f_err', m: 'Servidor lleno, intenta de nuevo' }); return; }
+  const r = { code, a: c, b: null, pub: m.t === 'f_quick' };
+  rooms.set(code, r); c.room = r;
+  send(c, { t: 'f_room', code, pub: r.pub });
+}
+
 function dropClient(c) {
+  fightLeave(c);
   if (!c.joined) return;
   c.joined = false;
   clients.delete(c.id);
@@ -123,6 +174,7 @@ function onMessage(c, text) {
   let m;
   try { m = JSON.parse(text); } catch (e) { return; }
   if (!m || typeof m.t !== 'string') return;
+  if (m.t.startsWith('f_')) { fightMsg(c, m); return; }
   if (m.t === 'join') {
     if (c.joined) return;
     if (clients.size >= MAX_PLAYERS) { send(c, { t: 'full' }); c.sock.end(); return; }

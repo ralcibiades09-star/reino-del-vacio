@@ -41,3 +41,31 @@ Arquera: 1 Flecha mágica · 2 Lluvia de flechas · 3 Teletransporte · 4 Arco d
 El servidor controla vida, daño, slimes y reapariciones; la posición de cada jugador la decide su propio
 cliente (suficiente para jugar entre amigos; no es a prueba de tramposos).
 El atlas también contiene las 8 direcciones (`view8`) y las animaciones de "estados" aún sin usar.
+
+## Si la página está en Netlify (o hosting estático)
+Netlify no puede ejecutar `server.js`. Sube **toda la carpeta** a Render.com (Web Service gratis, Build: vacío,
+Start: `node server.js`) y juega desde la URL que te dé Render: página y servidor quedan juntos.
+Si prefieres dejar la página en Netlify, usa el servidor de Render así: `https://TU-SITIO.netlify.app/?server=TU-APP.onrender.com`
+(o escríbelo en "Servidor (avanzado)").
+
+## NUEVO: Arena de Pelea 1 vs 1 (estilo Street Fighter)
+Con el servidor corriendo abre **http://localhost:8080/pelea.html** (archivo único `pelea.html`, usa los mismos sprites de `assets/`).
+- Modos: 1 jugador vs CPU, o 2 jugadores en el mismo teclado. Mejor de 3 rondas, 60 s por ronda.
+- J1: A/D mover · W saltar · S bloquear · F puño · G patada · H especial (20 energía) · T súper (100 energía)
+- J2: ←/→ mover · ↑ saltar · ↓ bloquear · K puño · L patada · O especial · P súper
+- ENTER = revancha · ESC = menú. La energía sube al golpear, al recibir golpes y con el tiempo.
+
+### Pelea ONLINE 1 vs 1
+En `pelea.html` hay tres opciones online (escribe tu apodo y elige personaje en la columna JUGADOR 1):
+- **PARTIDA RÁPIDA**: te empareja con quien esté buscando rival.
+- **CREAR SALA**: te da un código de 4 letras y un enlace (`pelea.html?sala=ABCD`) para pasarle a tu amigo.
+- **UNIRSE**: escribe el código (o abre el enlace y entra solo).
+Cómo funciona: el creador de la sala es el *anfitrión* y simula el combate; el invitado envía sus teclas y recibe el estado
+(30 veces/seg). El servidor (`server.js`) solo empareja y reenvía, por eso el invitado nota el ping como retraso al controlar.
+Si el anfitrión cierra o minimiza la pestaña, la partida se detiene. Para alojar fuera: igual que el juego (Render, etc.),
+o `pelea.html?server=TU-APP.onrender.com` si la página está en otro hosting.
+
+### Poses de ESTADOS (espadachín)
+`assets/sword.png/json` ahora incluye `hurt`, `crouch`, `aura`, `down1` y `down2`, recortadas de tu atlas original.
+En `pelea.html`: herido = `hurt` · bloqueo = `crouch` · cargar el súper = `aura` · K.O. = `hurt` en el aire y luego `down1` → `down2`.
+La arquera no trae estas poses en su hoja, así que mantiene los efectos provisionales (parpadeo, bloqueo con escudo, caída rotada).
