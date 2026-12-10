@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reino del Vacío</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#000;color:#e8e0ff;font:10px 'Press Start 2P',ui-monospace,monospace;line-height:1.6;user-select:none}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:16px;text-align:center;
+ background:radial-gradient(ellipse at 50% 25%,#2a1650 0%,#0a0714 60%,#000 100%)}
+h1{margin:0;font-size:clamp(20px,5vw,42px);color:#d9c8ff;letter-spacing:2px;text-shadow:3px 3px 0 #4a2bb0,6px 6px 0 #000}
+.sub{color:#8c80b8}
+.row{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+a.mode{width:min(330px,92vw);padding:16px;text-decoration:none;color:#e8e0ff;background:#120c22;border:3px solid #7c5cf0;
+ box-shadow:0 0 0 3px #000,0 0 18px #7c5cf055;transition:transform .1s}
+a.mode:hover,a.mode:focus{transform:translateY(-4px);border-color:#ffd86b;box-shadow:0 0 0 3px #000,0 0 24px #ffd86b66;outline:none}
+a.mode canvas{width:100%;height:150px;image-rendering:pixelated;background:#0b0716;border:2px solid #2d2150;display:block}
+a.mode h2{margin:14px 0 8px;font-size:15px;color:#ffd86b}
+a.mode p{margin:0;font-size:8px;line-height:2;color:#b8aee0}
+a.mode .go{display:inline-block;margin-top:12px;padding:10px 14px;background:#ffd86b;color:#1a0f3a;border:3px solid #000;box-shadow:0 4px 0 #a8801f;font-size:11px}
+a.fight .go{background:#ff6b86;box-shadow:0 4px 0 #a02a46}
+</style></head><body>
+<div><h1>REINO DEL VACÍO</h1><div class="sub">Elige cómo quieres jugar</div></div>
+<div class="row">
+  <a class="mode" id="rpg" href="rpg.html"><canvas id="c1" width="300" height="150"></canvas>
+    <h2>RPG</h2><p>Mundo abierto 2D<br>Explora, combate slimes<br>y juega online con amigos</p><span class="go">JUGAR ▶</span></a>
+  <a class="mode fight" id="vs" href="pelea.html"><canvas id="c2" width="300" height="150"></canvas>
+    <h2>1 vs 1</h2><p>Arena de pelea estilo arcade<br>Vs CPU, 2 jugadores<br>o por internet con sala</p><span class="go">PELEAR ▶</span></a>
+</div>
+<script>
+// conserva ?server=… al cambiar de modo
+const q=location.search;if(q){document.getElementById('rpg').href+=q;document.getElementById('vs').href+=q}
+// vistas previas con los sprites del juego
+function load(k){return new Promise(ok=>{const im=new Image();im.onload=()=>fetch('assets/'+k+'.json').then(r=>r.json()).then(m=>ok({im,m})).catch(()=>ok(null));im.onerror=()=>ok(null);im.src='assets/'+k+'.png'})}
+function put(ctx,A,x,y,s,flip){if(!A)return;const f=A.m.idle[0];ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(A.im,f.x,f.y,f.w,f.h,-f.ax*s,-f.ay*s,f.w*s,f.h*s);ctx.restore()}
+Promise.all([load('sword'),load('archer')]).then(([S,A])=>{
+ const a=document.getElementById('c1').getContext('2d'),b=document.getElementById('c2').getContext('2d');
+ put(a,S,90,140,.95);put(a,A,210,140,.75);
+ put(b,S,95,140,.95);put(b,A,205,140,.75,true);
+ b.fillStyle='#ffd86b';b.font="14px 'Press Start 2P',monospace";b.textAlign='center';b.fillText('VS',150,50)});
+</script></body></html>
