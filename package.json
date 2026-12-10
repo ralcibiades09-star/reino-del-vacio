@@ -1,8 +1,0 @@
-{
-  "name": "reino-del-vacio",
-  "version": "1.0.0",
-  "description": "Juego 2D pixel art online (Node.js, sin dependencias)",
-  "main": "server.js",
-  "scripts": { "start": "node server.js", "pelea": "node server.js" },
-  "engines": { "node": ">=16" }
-}
