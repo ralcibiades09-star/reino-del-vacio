@@ -212,6 +212,40 @@ const mobs = new Map();
 const projs = [], fxs = [], parts = [], floaters = [], rains = [];
 let me = null, ws = null, connected = false, ping = 0, shake = 0, toastT = 0;
 const keys = {}, mouse = { x: 0, y: 0, down: false, click: 0 };
+// ---- controles reasignables (ver controls.js) ----
+const ACTION_LIST = [
+  { id: 'up', label: 'Mover arriba', group: 'MOVIMIENTO' }, { id: 'down', label: 'Mover abajo', group: 'MOVIMIENTO' },
+  { id: 'left', label: 'Mover izquierda', group: 'MOVIMIENTO' }, { id: 'right', label: 'Mover derecha', group: 'MOVIMIENTO' },
+  { id: 'run', label: 'Correr', group: 'MOVIMIENTO' }, { id: 'jump', label: 'Saltar', group: 'MOVIMIENTO' }, { id: 'dodge', label: 'Esquivar', group: 'MOVIMIENTO' },
+  { id: 'attack', label: 'Atacar (combo)', group: 'COMBATE' }, { id: 'kick', label: 'Patada (espadachín)', group: 'COMBATE' }, { id: 'counter', label: 'Contraataque', group: 'COMBATE' },
+  { id: 'sk1', label: 'Habilidad 1', group: 'HABILIDADES' }, { id: 'sk2', label: 'Habilidad 2', group: 'HABILIDADES' },
+  { id: 'sk3', label: 'Habilidad 3', group: 'HABILIDADES' }, { id: 'sk4', label: 'Habilidad 4', group: 'HABILIDADES' }, { id: 'ult', label: 'Habilidad definitiva', group: 'HABILIDADES' },
+  { id: 'chat', label: 'Abrir chat', group: 'INTERFAZ' }, { id: 'help', label: 'Mostrar / ocultar ayuda', group: 'INTERFAZ' },
+  { id: 'mute', label: 'Sonido on / off', group: 'INTERFAZ' }, { id: 'controls', label: 'Menú de controles', group: 'INTERFAZ' }
+];
+const ctl = makeControls({
+  id: 'rpg', title: 'CONTROLES — RPG', slots: 2, actions: ACTION_LIST, reserved: ['Escape'],
+  defaults: {
+    up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'],
+    run: ['ShiftLeft', 'ShiftRight'], jump: ['KeyK'], dodge: ['Space'], attack: ['KeyJ'], kick: ['KeyL'], counter: ['KeyU'],
+    sk1: ['Digit1', 'Numpad1'], sk2: ['Digit2', 'Numpad2'], sk3: ['Digit3', 'Numpad3'], sk4: ['Digit4', 'Numpad4'], ult: ['KeyR'],
+    chat: ['Enter'], help: ['KeyH'], mute: ['KeyM'], controls: ['KeyC']
+  },
+  onOpen() { Object.keys(keys).forEach(k => keys[k] = false); },
+  onClose() { Object.keys(keys).forEach(k => keys[k] = false); refreshKeyLabels(); },
+  onChange() { refreshKeyLabels(); }
+});
+const kd = a => ctl.down(a, keys);
+function refreshKeyLabels() {
+  const h = document.getElementById('keyshelp');
+  if (h) {
+    const L = a => '<b>' + ctl.label(a) + '</b>';
+    h.innerHTML = L('up') + ' ' + L('left') + ' ' + L('down') + ' ' + L('right') + ' mover · ' + L('run') + ' correr · ' + L('dodge') + ' esquivar · ' + L('jump') + ' saltar<br>' +
+      L('attack') + ' o <b>CLIC</b> atacar (combo) · ' + L('kick') + ' patada (espadachín) · ' + L('counter') + ' contraataque<br>' +
+      L('sk1') + ' ' + L('sk2') + ' ' + L('sk3') + ' ' + L('sk4') + ' habilidades · ' + L('ult') + ' definitiva · ' + L('chat') + ' chat · ' + L('help') + ' ayuda · ' + L('mute') + ' sonido · ' + L('controls') + ' controles';
+  }
+  if (typeof me !== 'undefined' && me && typeof buildHotbar === 'function' && $('hotbar')) buildHotbar();
+}
 let chatOpen = false;
 const cam = { x: 0, y: 0 };
 
@@ -358,8 +392,8 @@ function doAttack() {
 }
 function updateMe(dt) {
   const A = me.act;
-  const mx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0);
-  const my = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
+  const mx = (kd('right') ? 1 : 0) - (kd('left') ? 1 : 0);
+  const my = (kd('down') ? 1 : 0) - (kd('up') ? 1 : 0);
   const moving = (mx || my) && !chatOpen;
   if (moving) { const d = Math.hypot(mx, my); me.fx = mx / d; me.fy = my / d; }
   me.inv = false;
@@ -378,16 +412,16 @@ function updateMe(dt) {
     if (!P.lock && moving) moveEnt(me, me.fx * CLASSES[me.cls].speed * dt, me.fy * CLASSES[me.cls].speed * dt);
     if (A.t >= P.dur) { me.act = null; if (A.name === 'attack' || A.name === 'combo') me.chainT = now(); }
   } else if (moving) {
-    const run = keys.shift;
+    const run = kd('run');
     let sp = run ? CLASSES[me.cls].run : CLASSES[me.cls].speed;
     if (tileAt(Math.floor(me.x / TS), Math.floor(me.y / TS)) === T.SHALLOW) sp *= 0.6;
     moveEnt(me, me.fx * sp * dt, 0 * dt); moveEnt(me, 0, me.fy * sp * dt);
     if (Math.abs(me.fx) > 0.15) me.f = me.fx < 0 ? -1 : 1;
   }
-  if (!me.act && (keys.j || (mouse.down && !chatOpen))) doAttack();
+  if (!me.act && (kd('attack') || (mouse.down && !chatOpen))) doAttack();
   if (!me.act) {
     if (me.z > 0) setAnim('jump');
-    else if (moving) setAnim(keys.shift ? 'run' : 'walk');
+    else if (moving) setAnim(kd('run') ? 'run' : 'walk');
     else setAnim('idle');
   }
   me.animT += dt;
@@ -583,7 +617,7 @@ function buildHotbar() {
   const hb = $('hotbar'); hb.innerHTML = ''; hotEls = [];
   for (const [k, name, act, col] of HOTBAR[me.cls]) {
     const d = document.createElement('div'); d.className = 'slot';
-    d.innerHTML = '<span class="k">' + (k === 'Space' ? '␣' : k) + '</span><div class="ic" style="background:radial-gradient(circle,#fff 0,' + col + ' 45%,#0000 72%)"></div><div class="n">' + name + '</div><div class="cd"></div><div class="cdt"></div>';
+    d.innerHTML = '<span class="k">' + ctl.label(act) + '</span><div class="ic" style="background:radial-gradient(circle,#fff 0,' + col + ' 45%,#0000 72%)"></div><div class="n">' + name + '</div><div class="cd"></div><div class="cdt"></div>';
     hb.appendChild(d); hotEls.push({ d, act, cd: d.querySelector('.cd'), t: d.querySelector('.cdt') });
   }
 }
@@ -708,29 +742,30 @@ function netUpdate(dt) {
 
 // ============================================================ entrada
 addEventListener('keydown', e => {
-  if (!me) return;
+  if (!me || ctl.isOpen()) return;
   if (chatOpen) {
     if (e.key === 'Enter') { const v = $('chatin').value.trim(); if (v) send({ t: 'chat', m: v }); $('chatin').value = ''; $('chatin').classList.add('hidden'); $('chatin').blur(); chatOpen = false; }
     else if (e.key === 'Escape') { $('chatin').classList.add('hidden'); $('chatin').blur(); chatOpen = false; }
     return;
   }
-  const k = e.key.toLowerCase();
-  if (e.repeat && k !== 'j') { if (['arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault(); return; }
-  if (k === 'enter') { chatOpen = true; Object.keys(keys).forEach(x => keys[x] = false); const c = $('chatin'); c.classList.remove('hidden'); c.focus(); e.preventDefault(); return; }
-  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'tab'].includes(k)) e.preventDefault();
-  keys[k === ' ' ? 'space' : k] = true;
-  if (k === 'shift') keys.shift = true;
-  if (k === ' ') tryAct('dodge');
-  else if (k === 'k') { if (me.z === 0 && !me.act && !me.dead) { me.vz = 190; me.z = 0.01; me.jt = 0; SFX.jump(); } }
-  else if (k === 'j') doAttack();
-  else if (k === 'l') tryAct('kick');
-  else if (k === 'u') tryAct('counter');
-  else if (k === '1') tryAct('sk1'); else if (k === '2') tryAct('sk2'); else if (k === '3') tryAct('sk3'); else if (k === '4') tryAct('sk4');
-  else if (k === 'r') tryAct('ult');
-  else if (k === 'm') { muted = !muted; toast(muted ? 'Sonido apagado' : 'Sonido activado'); }
-  else if (k === 'h') $('menu').classList.toggle('hidden');
+  const c = e.code, acts = ctl.actionsOf(c);
+  if (acts.length || ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(c)) e.preventDefault();
+  if (e.repeat && !acts.includes('attack')) return;
+  if (acts.includes('chat')) { chatOpen = true; Object.keys(keys).forEach(x => keys[x] = false); const ci = $('chatin'); ci.classList.remove('hidden'); ci.focus(); return; }
+  keys[c] = true;
+  for (const a of acts) {
+    if (a === 'dodge') tryAct('dodge');
+    else if (a === 'jump') { if (me.z === 0 && !me.act && !me.dead) { me.vz = 190; me.z = 0.01; me.jt = 0; SFX.jump(); } }
+    else if (a === 'attack') doAttack();
+    else if (a === 'kick') tryAct('kick');
+    else if (a === 'counter') tryAct('counter');
+    else if (a === 'sk1' || a === 'sk2' || a === 'sk3' || a === 'sk4' || a === 'ult') tryAct(a);
+    else if (a === 'mute') { muted = !muted; toast(muted ? 'Sonido apagado' : 'Sonido activado'); }
+    else if (a === 'help') $('menu').classList.toggle('hidden');
+    else if (a === 'controls') ctl.open();
+  }
 });
-addEventListener('keyup', e => { const k = e.key.toLowerCase(); keys[k === ' ' ? 'space' : k] = false; if (k === 'shift') keys.shift = false; });
+addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => Object.keys(keys).forEach(k => keys[k] = false));
 cv.addEventListener('mousedown', e => { if (e.button === 0) { mouse.down = true; mouse.click = now(); mouse.x = e.offsetX * (cv.width / cv.clientWidth); mouse.y = e.offsetY * (cv.height / cv.clientHeight); if (me && !chatOpen) doAttack(); } mouse.x = e.offsetX * (cv.width / cv.clientWidth); mouse.y = e.offsetY * (cv.height / cv.clientHeight); });
 addEventListener('mouseup', () => { mouse.down = false; });
@@ -792,8 +827,8 @@ async function start() {
     players.set(me.id, Object.assign(mkPlayer(me.id, name, selCls), { x: me.x, y: me.y }));
     $('menu').classList.add('hidden'); $('hud').classList.remove('hidden');
     $('pname').textContent = name; drawPortrait($('portrait'), selCls, 48, 64); buildHotbar();
-    toast('¡Bienvenido! Pulsa H para ver los controles');
-    chatLine('<b>★</b> Conectado. Enter para chatear.');
+    toast('¡Bienvenido! Pulsa ' + ctl.label('controls') + ' para cambiar los controles');
+    chatLine('<b>★</b> Conectado. ' + ctl.label('chat') + ' para chatear.');
     setInterval(() => send({ t: 'ping', c: performance.now() }), 2000);
     running = true;
   } catch (e) { me = null; setStatus(e.message || 'Error de conexión'); $('play').disabled = false; }
@@ -810,6 +845,8 @@ async function boot() {
   $('play').disabled = false; setStatus('');
   requestAnimationFrame(frame);
 }
+document.addEventListener('DOMContentLoaded', refreshKeyLabels); refreshKeyLabels();
+['ctlbtn', 'ctlhud'].forEach(id => { const b = $(id); if (b) b.addEventListener('click', () => { b.blur(); ctl.open(); }); });
 window.__game = { get me() { return me; }, players, mobs, projs, tryAct, get map() { return map; }, keys };
 boot();
 })();
