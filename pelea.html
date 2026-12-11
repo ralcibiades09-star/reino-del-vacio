@@ -33,6 +33,12 @@ body.touch.portrait #ub{right:8px;transform:none;bottom:auto;top:6px}
 h1{font-size:clamp(18px,4vw,34px);margin:0;color:#d9c8ff;text-shadow:3px 3px 0 #4a2bb0,6px 6px 0 #000}
 h1 small{display:block;font-size:.4em;color:#ffd86b;margin-top:8px;text-shadow:none}
 #cols{display:flex;gap:26px;flex-wrap:wrap;justify-content:center}
+#stages{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;max-width:860px;font-size:8px}
+#stages>span{color:#8c80b8}
+#stages button{font:inherit;font-size:7px;padding:8px 9px;color:#d9c8ff;background:#120c22;border:2px solid #4a3a90;box-shadow:0 3px 0 #000;cursor:pointer;text-transform:uppercase}
+#stages button.sel{border-color:#ffd86b;color:#ffd86b;box-shadow:0 0 0 2px #000,0 0 14px #ffd86b55}
+#stages button.auto{color:#b79cff;border-color:#7c5cf0}
+#stages button.auto.on{color:#1a0f3a;background:#ffd86b;border-color:#000;box-shadow:0 3px 0 #a8801f}
 .col h3{margin:0 0 8px;font-size:10px;color:#ffd86b}
 .row{display:flex;gap:8px}
 .card{width:132px;padding:8px;cursor:pointer;background:#120c22;border:3px solid #4a3a90;box-shadow:0 0 0 3px #000}
@@ -82,6 +88,7 @@ button:active{transform:translateY(4px);box-shadow:none}
 <div id="menu">
   <h1>REINO DEL VACÍO<small>ARENA DE PELEA 1 vs 1</small></h1>
   <div id="cols"></div>
+  <div id="stages"></div>
   <div><button id="mode"></button> &nbsp; <button id="go" class="big" disabled>CARGANDO…</button> &nbsp; <button id="kbm">⌨ CONTROLES</button> &nbsp; <button onclick="location.href='index.html'+location.search">← MENÚ</button></div>
   <div id="online"><input id="nick" maxlength="12" placeholder="Tu apodo" autocomplete="off">
     <button id="qk" disabled>PARTIDA RÁPIDA</button><button id="mkroom" disabled>CREAR SALA</button>

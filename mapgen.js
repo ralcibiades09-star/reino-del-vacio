@@ -94,11 +94,10 @@
   }
 
   const api = { T: T, O: O, generate: generate, mulberry32: mulberry32, hash2: hash2, TS: 32 };
-  if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else root.MapGen = api;
-})(typeof self !== 'undefined' ? self : this);
+  root.MapGen = api;
+})(globalThis);
 
-const MapGen = (typeof self !== 'undefined' ? self : this).MapGen;
+const MapGen = globalThis.MapGen;
 const MG = MapGen; // alias used by RPG module
 export { MapGen, MG };
 export default MapGen;

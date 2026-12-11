@@ -484,7 +484,7 @@ const cam = { x: 0, y: 0 };
 
 // ---- HUD ----
 function buildHotbar() {
-  if (!hotbar) return;
+  if (!hotbar || !me) return;
   hotbar.innerHTML = ''; hotEls = [];
   for (const [k, name, act, col] of HOTBAR_CFG[me.cls]) {
     const d = document.createElement('div'); d.className = 'slot';

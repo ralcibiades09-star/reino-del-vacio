@@ -7,6 +7,7 @@ No necesita instalar nada más que **Node.js 16 o superior**.
 ## Jugar
     node server.js            # o: npm start
 Abre http://localhost:8080 — menú principal: elige **RPG** (`rpg.html`) o **1 vs 1** (`pelea.html`).
+Si ejecutaste `npm run build`, el servidor sirve `dist/` automáticamente; si no, sirve el código fuente.
 
 ## Jugar con amigos
 - **Misma red WiFi:** al arrancar, el servidor imprime `http://192.168.x.x:8080`. Pásales ese enlace.

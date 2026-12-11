@@ -1,11 +1,15 @@
 // Servidor del juego: HTTP estático + WebSocket (sin dependencias, solo Node 16+).
 // Uso:  node server.js        (puerto 8080, o PORT=3000 node server.js)
-'use strict';
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
-const MG = require('./mapgen.js');
+// Sirve dist/ si existe (build de Vite) o el código fuente como respaldo.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import os from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { MG } from './mapgen.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const PORT = parseInt(process.env.PORT, 10) || 8080;
 const SEED = parseInt(process.env.SEED, 10) || ((Math.random() * 1e9) | 0);
@@ -14,17 +18,36 @@ const map = MG.generate(SEED, MAP_W, MAP_H);
 const MAX_PLAYERS = 16;
 
 // ---------- HTTP estático ----------
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.ico': 'image/x-icon' };
-const PRIVATE = new Set(['server.js', 'package.json', 'README.md']);
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
+  '.gif': 'image/gif', '.svg': 'image/svg+xml', '.json': 'application/json', '.ico': 'image/x-icon',
+  '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.woff2': 'font/woff2', '.woff': 'font/woff'
+};
+const PRIVATE = new Set(['server.js', 'package.json', 'package-lock.json', 'README.md']);
+const DIST = path.join(__dirname, 'dist');
+const PUBLIC = path.join(__dirname, 'public');
+// Si hay build compilado lo servimos; si no, el código fuente (con public/ como respaldo).
+const ROOT = fs.existsSync(path.join(DIST, 'index.html')) ? DIST : __dirname;
+function resolveFile(rel) {
+  const bases = ROOT === DIST ? [DIST] : [ROOT, PUBLIC];
+  for (const base of bases) {
+    const file = path.resolve(base, rel);
+    if (!file.startsWith(base + path.sep)) continue;
+    try { if (fs.statSync(file).isFile()) return file; } catch (e) { /* no existe */ }
+  }
+  return null;
+}
 const server = http.createServer((req, res) => {
   let url = decodeURIComponent((req.url || '/').split('?')[0]);
   if (url === '/') url = '/index.html';
   const rel = path.normalize(url).replace(/^([/\\])+/, '');
-  const file = path.join(__dirname, rel);
-  if (!file.startsWith(__dirname + path.sep) || PRIVATE.has(rel) || !MIME[path.extname(file)]) { res.writeHead(404); return res.end('404'); }
+  if (PRIVATE.has(rel)) { res.writeHead(404); return res.end('404'); }
+  const file = resolveFile(rel);
+  if (!file || !MIME[path.extname(file).toLowerCase()]) { res.writeHead(404); return res.end('404'); }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); return res.end('404'); }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)], 'Cache-Control': 'no-cache' });
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()], 'Cache-Control': 'no-cache' });
     res.end(data);
   });
 });
@@ -327,6 +350,7 @@ setInterval(() => {
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log('Servidor listo en http://localhost:' + PORT + '  (semilla ' + SEED + ')');
-  const ifs = require('os').networkInterfaces();
+  console.log('Contenido: ' + (ROOT === DIST ? 'dist/ (build compilado)' : 'código fuente (ejecuta "npm run build" para compilar)'));
+  const ifs = os.networkInterfaces();
   for (const k of Object.keys(ifs)) for (const i of ifs[k]) if (i.family === 'IPv4' && !i.internal) console.log('Amigos en tu red local:  http://' + i.address + ':' + PORT);
 });
