@@ -21,49 +21,18 @@ function noise(d,v,fq){if(net&&net.host&&net.go)EV.push(['n',d,v,fq]);try{if(aud
  f.frequency.exponentialRampToValueAtTime(80,T+d);n.gain.setValueAtTime(v*(audio.sfxVolume??0.8),T);n.gain.exponentialRampToValueAtTime(.001,T+d);
  s.connect(f).connect(n).connect(A.destination);s.start();s.stop(T+d)}catch(e){}}
 
-// ---------- fondo ----------
-const BG=document.createElement('canvas');BG.width=W;BG.height=H;
-(function(){const x=BG.getContext('2d');let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
- let gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0a0520');gr.addColorStop(.65,'#2a1458');gr.addColorStop(1,'#4a2a7a');
- x.fillStyle=gr;x.fillRect(0,0,W,H);
- x.fillStyle='#fff';for(let i=0;i<90;i++){x.globalAlpha=.3+R()*.7;x.fillRect(R()*W|0,R()*200|0,R()<.2?2:1,1)}x.globalAlpha=1;
- gr=x.createRadialGradient(470,95,10,470,95,110);gr.addColorStop(0,'#b79cff88');gr.addColorStop(1,'#b79cff00');x.fillStyle=gr;x.fillRect(340,0,260,230);
- x.fillStyle='#e9ddff';x.beginPath();x.arc(470,95,40,0,6.3);x.fill();x.fillStyle='#c9b6f0';x.beginPath();x.arc(458,88,9,0,6.3);x.arc(484,108,6,0,6.3);x.fill();
- [['#1a0f3a',250,.012,60],['#120a2a',285,.02,45]].forEach(([c,b,f,a],k)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,H);
-  for(let i=0;i<=W;i+=8)x.lineTo(i,b-Math.abs(Math.sin(i*f+k*2))*a-Math.sin(i*f*3.1)*10);x.lineTo(W,H);x.fill()});
- x.fillStyle='#0d0720';[60,150,490,585].forEach((px,i)=>{const h=90+i%2*40;x.fillRect(px,FY-h,22,h);x.fillRect(px-5,FY-h-8,32,8);x.fillRect(px-5,FY-8,32,8)});
- gr=x.createLinearGradient(0,FY-8,0,H);gr.addColorStop(0,'#2b1a55');gr.addColorStop(1,'#0e0820');x.fillStyle=gr;x.fillRect(0,FY-8,W,H);
- x.strokeStyle='#5b3fb0';x.lineWidth=1;x.beginPath();x.moveTo(0,FY-8);x.lineTo(W,FY-8);x.stroke();
- x.globalAlpha=.35;for(let i=-10;i<=W+10;i+=40){x.beginPath();x.moveTo(i,FY-8);x.lineTo(W/2+(i-W/2)*2.2,H);x.stroke()}
- for(let j=1;j<4;j++){x.beginPath();x.moveTo(0,FY-8+j*j*4);x.lineTo(W,FY-8+j*j*4);x.stroke()}
- x.strokeStyle='#b79cff';x.globalAlpha=.5;x.beginPath();x.ellipse(W/2,FY+14,150,12,0,0,6.3);x.stroke();x.beginPath();x.ellipse(W/2,FY+14,100,8,0,0,6.3);x.stroke();
-})();
-
-// fondo estilo 90s: mitad de resolución, colores reducidos y tramado (dithering) ordenado en los degradados
-(function(){const x=BG.getContext('2d'),s=document.createElement('canvas'),w2=W/2,h2=H/2;s.width=w2;s.height=h2;const q=s.getContext('2d');q.imageSmoothingEnabled=true;q.drawImage(BG,0,0,w2,h2);
- const d=q.getImageData(0,0,w2,h2),p=d.data,B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],L=14;
- for(let y=0;y<h2;y++)for(let u=0;u<w2;u++){const i=(y*w2+u)*4,t=(B[(y&3)*4+(u&3)]/16-.5)*L*1.6;for(let c=0;c<3;c++)p[i+c]=Math.max(0,Math.min(255,Math.round((p[i+c]+t)/L)*L))}
- q.putImageData(d,0,0);x.imageSmoothingEnabled=false;x.clearRect(0,0,W,H);x.drawImage(s,0,0,W,H)})();
-
-// ---------- escenarios multicapa: 4 fondos seleccionables y rotativos ----------
-// La imagen completa se muestra ajustada al área de juego (16:9) y se panea con
-// parallax según la posición media de los jugadores; encima van partículas y clima.
-const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-const LOW_W=480,LOW_H=270;
-// Margen extra del fondo para poder paneharlo sin que se vean los bordes.
-const BG_OVX=16,BG_OVY=9;
+// ---------- escenarios multicapa: 4 fondos animados seleccionables y rotativos ----------
+// El GIF animado se muestra en un <img> HTML detrás del canvas transparente (canvas no
+// reproduce GIFs con drawImage). El parallax y las sacudidas se aplican por CSS transform
+// a ese <img>; encima, sobre el canvas, van partículas y los efectos de cada mapa.
 const STAGES=[
- {key:'eclipse-volcan',file:'fondos/eclipse-volcan.jpg',name:'ECLIPSE DE VOLCÁN',col:'#ff7a2a',col2:'#ffd86b',flash:'#ffcf7a',
-  tint:'#1a0a16',ambCount:56,
+ {key:'eclipse-volcan',file:'fondos/eclipse-volcan.gif',name:'ECLIPSE DE VOLCÁN',col:'#ff7a2a',col2:'#ffd86b',flash:'#ffcf7a',ambCount:56,
   ambCols:['#ffb21a','#ff6a2a','#ffe9a0','#ff4a1a'],ambVy:[-30,-10],ambVx:[-6,10],ambSize:[1,3],focus:[.63,.23]},
- {key:'rios-lava',file:'fondos/rios-lava.jpg',name:'RÍOS DE LAVA',col:'#ff5a1a',col2:'#ffd23a',flash:'#ff9a3a',
-  tint:'#1a0808',ambCount:62,
+ {key:'rios-lava',file:'fondos/rios-lava.gif',name:'RÍOS DE LAVA',col:'#ff5a1a',col2:'#ffd23a',flash:'#ff9a3a',ambCount:62,
   ambCols:['#ffd23a','#ff7a1a','#ffe9a0','#ff3a08'],ambVy:[-38,-14],ambVx:[-4,12],ambSize:[1,3],focus:[.5,.3]},
- {key:'canon-atardecer',file:'fondos/canon-atardecer.jpg',name:'CAÑÓN DEL ATARDECER',col:'#ffb21a',col2:'#ffd86b',flash:'#ffe0a0',
-  tint:'#1c0e12',ambCount:46,
+ {key:'canon-atardecer',file:'fondos/canon-atardecer.gif',name:'CAÑÓN DEL ATARDECER',col:'#ffb21a',col2:'#ffd86b',flash:'#ffe0a0',ambCount:46,
   ambCols:['#ffd86b','#ffb21a','#ffe9a0','#ff8a2b'],ambVy:[-4,8],ambVx:[-18,18],ambSize:[1,2],focus:[.5,.2]},
- {key:'castillo-purpura',file:'fondos/castillo-purpura.jpg',name:'CASTILLO PÚRPURA',col:'#b79cff',col2:'#ff6fb5',flash:'#d9c8ff',
-  tint:'#0c0720',ambCount:50,
+ {key:'castillo-purpura',file:'fondos/castillo-purpura.gif',name:'CASTILLO PÚRPURA',col:'#b79cff',col2:'#ff6fb5',flash:'#d9c8ff',ambCount:50,
   ambCols:['#b79cff','#d9c8ff','#7c5cf0','#ff6fb5'],ambVy:[-7,5],ambVx:[-12,12],ambSize:[1,3],focus:[.5,.28],
   wins:[[.31,.41,3,4],[.36,.44,4,3],[.42,.38,3,5],[.48,.46,4,4],[.55,.4,3,4],[.61,.45,4,3],[.66,.39,3,4],[.71,.44,3,5],[.45,.55,5,3],[.58,.56,4,3]]}
 ];
@@ -71,40 +40,31 @@ let stageIdx=0,stageAuto=true,stageFocus=W/2,stageToast=0,stageRounds=0,AMB=[];
 const stageFx={kx:0,ky:0,kvx:0,kvy:0,flash:0,glow:0,pulse:0,pulseX:W/2,pulseY:H*.3,bolt:0,boltSegs:null,
  wave:0,waveX:W/2,waveY:FY,gust:0,gustX:W/2,gustDir:1,flick:0,fog:0,fogX:W/2,fogY:H*.5,autoT:4};
 const stageBtns=[];
+const stageBg=document.getElementById('stage-bg');
 
-function ditherCtx(x,w,h,amt){
- if(!amt)return;try{
-  const d=x.getImageData(0,0,w,h),p=d.data;
-  for(let y=0;y<h;y++)for(let u=0;u<w;u++){const i=(y*w+u)*4,t=(BAYER[(y&3)*4+(u&3)]/16-.5)*amt;
-   for(let c=0;c<3;c++)p[i+c]=Math.max(0,Math.min(255,p[i+c]+t))}
-  x.putImageData(d,0,0);
- }catch(e){}
-}
-function makeStageFill(img){
- const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
- const low=document.createElement('canvas');low.width=LOW_W;low.height=LOW_H;const lx=low.getContext('2d');
- lx.imageSmoothingEnabled=true;lx.drawImage(img,0,0,low.width,low.height);
- ditherCtx(lx,low.width,low.height,6);
- x.imageSmoothingEnabled=false;x.drawImage(low,0,0,low.width,low.height,0,0,W,H);
- return c;
-}
-function buildStageLayers(def,img){
- // Un solo fondo completo a 16:9 (la imagen original ya es 640x360 de proporción):
- // se dibuja entero, con un pequeño margen extra para poder desplazarlo con el parallax.
- // Así nunca se recorta ni se parten las capas.
- const cw=W+BG_OVX*2,ch=H+BG_OVY*2;
- const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
- const low=document.createElement('canvas');low.width=LOW_W;low.height=LOW_H;const lx=low.getContext('2d');
- lx.imageSmoothingEnabled=true;lx.drawImage(img,0,0,low.width,low.height);
- if(def.tint){lx.globalCompositeOperation='source-atop';lx.globalAlpha=.06;lx.fillStyle=def.tint;lx.fillRect(0,0,low.width,low.height);lx.globalAlpha=1;lx.globalCompositeOperation='source-over'}
- ditherCtx(lx,low.width,low.height,6);
- x.imageSmoothingEnabled=false;x.drawImage(low,0,0,low.width,low.height,0,0,cw,ch);
- def.fillC=makeStageFill(img);
- def.layers=[{c,ox:-BG_OVX,oy:-BG_OVY,alpha:1,drift:1.6,driftSpeed:.2,phase:1.7}];
-}
-STAGES.forEach(def=>{const im=new Image();im.decoding='async';im.onload=()=>buildStageLayers(def,im);im.onerror=()=>{};im.src=def.file;def.img=im});
 function stageDef(){return STAGES[stageIdx]}
-function stageFillSrc(){const d=stageDef();return d.fillC||(d.layers&&d.layers[0]?d.layers[0].c:BG)}
+function setStageBg(def){
+ if(!stageBg)return;
+ if(stageBg.dataset.stage===def.key)return;
+ stageBg.dataset.stage=def.key;
+ stageBg.classList.remove('on');
+ const show=()=>stageBg.classList.add('on');
+ stageBg.onload=show;
+ stageBg.onerror=show;
+ stageBg.src=def.file;
+ if(stageBg.complete)show();
+}
+// Parallax + sacudida de reacciones aplicados al <img> del fondo (en px de pantalla).
+function updateStageBg(){
+ if(!stageBg)return;
+ const off=clamp(stageFocus-W/2,-W*.28,W*.28);
+ const limX=innerWidth*.024,limY=innerHeight*.024;
+ const panX=clamp((off*.10+stageFx.kx*.95+Math.sin(fl*.2+1.7)*2.2)*Z,-limX,limX);
+ const panY=clamp((stageFx.ky*.85+Math.sin(fl*.14)*1.5)*Z,-limY,limY);
+ const zoom=1.06+Math.min(.05,(stageFx.flash||0)*.06);
+ stageBg.style.transform=`translate3d(${panX.toFixed(1)}px,${panY.toFixed(1)}px,0) scale(${zoom.toFixed(3)})`;
+}
+
 function makeAmb(def){
  const p={x:rnd(-10,W+10),y:rnd(0,H),vx:rnd(def.ambVx[0],def.ambVx[1]),vy:rnd(def.ambVy[0],def.ambVy[1]),
   size:rnd(def.ambSize[0],def.ambSize[1]),c:def.ambCols[(Math.random()*def.ambCols.length)|0],
@@ -122,7 +82,7 @@ function setStage(i){
  stageFocus=W/2;
  Object.assign(stageFx,{kx:0,ky:0,kvx:0,kvy:0,flash:0,glow:0,pulse:0,pulseX:def.focus[0]*W,pulseY:def.focus[1]*H,
   bolt:0,boltSegs:null,wave:0,waveX:W/2,waveY:FY,gust:0,gustX:W/2,gustDir:1,flick:0,fog:0,fogX:W/2,fogY:H*.5,autoT:rnd(3.5,7)});
- stageToast=2.2;resetAmbient(def);refreshStageUI();
+ stageToast=2.2;resetAmbient(def);refreshStageUI();setStageBg(def);
 }
 function buildStageUI(){
  const host=document.getElementById('stages');if(!host)return;
@@ -215,24 +175,9 @@ function updateStage(dt){
  if(def.key==='castillo-purpura'&&Math.random()<dt*.12)stageFx.flick=Math.max(stageFx.flick,.35);
  if(def.key==='eclipse-volcan'&&Math.random()<dt*.08)autoLightning(def);
  updateAmbient(dt,def);
+ updateStageBg();
 }
 
-function drawStageBackground(){
- const def=stageDef();
- if(!def.layers||!def.layers.length){g.imageSmoothingEnabled=false;g.drawImage(BG,0,0);return}
- g.imageSmoothingEnabled=false;
- const off=clamp(stageFocus-W/2,-W*.28,W*.28);
- for(const L of def.layers){
-  // Paneo suave según la posición de los jugadores: el fondo se mueve entero,
-  // sin cortar la composición y sin reflejar los bordes.
-  const panX=off*.10+stageFx.kx*.3+Math.sin(fl*L.driftSpeed+L.phase)*L.drift;
-  const panY=stageFx.ky*.22+Math.sin(fl*L.driftSpeed*.7+L.phase)*.8;
-  const x=clamp((L.ox||0)+panX,-BG_OVX,BG_OVX),y=clamp((L.oy||0)+panY,-BG_OVY,BG_OVY);
-  g.save();g.globalAlpha=L.alpha;
-  g.drawImage(L.c,Math.round(x/2)*2,Math.round(y/2)*2);
-  g.restore();
- }
-}
 function drawEclipseOverlay(def){
  const cx=def.focus[0]*W,cy=def.focus[1]*H,pu=.09+.05*Math.sin(fl*1.3);
  const gr=g.createRadialGradient(cx,cy,2,cx,cy,120);
@@ -823,24 +768,16 @@ function hud(){const[a,b]=pl;
    TXB(p.cmb+' HITS',xx,100,sz,'#ffee3a','#7a1a0a',r?'right':'left');}else p._lc=0});
  g.fillStyle='#000';g.fillRect(W/2-24,12,48,32);g.fillStyle='#1a1030';g.fillRect(W/2-22,14,44,28);T(Math.max(0,Math.ceil(w.tm)),W/2,38,20,w.tm<10&&(fl*4|0)%2?'#ff5a5a':'#ffee3a')}
 function drawFill(){
+ // El canvas queda transparente: detrás se ve el <img> con el GIF animado.
  g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;
- const FS=stageFillSrc();
- const cw=cv.width,ch=cv.height,s=DPR*Z,x0=Math.round(OX*DPR),y0=Math.round(OY*DPR),ww=Math.round(W*s),hh=Math.round(H*s);
- g.fillStyle='#07050d';g.fillRect(0,0,cw,ch);
- g.drawImage(FS,2,0,1,H,0,y0,cw,hh);
- if(y0>0)g.drawImage(FS,2,0,1,1,0,0,cw,y0);
- if(y0+hh<ch)g.drawImage(FS,2,H-1,1,1,0,y0+hh,cw,ch-y0-hh);
- for(let k=1;x0-(k-1)*ww>0||x0+ww*k<cw;k++){
-  const fl=k%2===1;
-  g.setTransform(fl?-s:s,0,0,s,fl?x0-(k-1)*ww:x0-k*ww,y0);g.drawImage(FS,0,0);
-  g.setTransform(fl?-s:s,0,0,s,fl?x0+(k+1)*ww:x0+k*ww,y0);g.drawImage(FS,0,0);
-  if(k>6)break}
- g.setTransform(s,0,0,s,x0,y0);g.imageSmoothingEnabled=false}
+ g.clearRect(0,0,cv.width,cv.height);
+ const s=DPR*Z,x0=Math.round(OX*DPR),y0=Math.round(OY*DPR);
+ g.setTransform(s,0,0,s,x0,y0);
+}
 function draw(){
  drawFill();g.save();if(shake>0)g.translate(rnd(-shake,shake)|0,rnd(-shake,shake)|0);
- // Fondo, ambiente y clima van en espacio de pantalla: así el zoom de la cámara
- // no recorta la imagen y el escenario se ve completo.
- if(!w.sup){drawStageBackground();drawStageOverlay();drawAmbient(false)}
+ // El GIF va en el <img> de fondo; aquí solo van clima, partículas y entidades.
+ if(!w.sup){drawStageOverlay();drawAmbient(false)}
  g.save();
  const z=cam.z,left=clamp(cam.x-W/(2*z),0,W-W/z),top=H-H/z;g.scale(z,z);g.translate(-left,-top);
  if(w.sup)drawSup();

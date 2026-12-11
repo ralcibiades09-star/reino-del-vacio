@@ -5,7 +5,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#000;color:#e8e0ff;font:10px 'Press Start 2P',monospace;overflow:hidden;user-select:none}
-canvas#c{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;image-rendering:pixelated;background:#07050d;touch-action:none}
+canvas#c{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;image-rendering:pixelated;background:transparent;touch-action:none}
+/* Fondo animado real (GIF) detrás del canvas transparente. */
+#stage-bg{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;object-fit:cover;object-position:center;
+ image-rendering:pixelated;pointer-events:none;z-index:0;transform-origin:50% 50%;will-change:transform;
+ opacity:0;transition:opacity .45s ease;background:#07050d}
+#stage-bg.on{opacity:1}
 #tc{position:fixed;inset:0;pointer-events:none;z-index:5}
 #tc .b{--o:1;position:absolute;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;border-radius:50%;
  border:3px solid #ffffffaa;color:#fff;text-shadow:1px 1px 0 #000;text-align:center;line-height:1.3;-webkit-tap-highlight-color:transparent;
@@ -69,6 +74,7 @@ button:active{transform:translateY(4px);box-shadow:none}
 @keyframes pop{0%{transform:scale(1.9);opacity:.2}100%{transform:scale(1);opacity:1}}
 #stat{min-height:14px;font-size:9px;color:#ffd86b;max-width:760px;word-break:break-all;line-height:1.8}
 </style></head><body>
+<img id="stage-bg" alt="" aria-hidden="true">
 <canvas id="c"></canvas>
 <div id="tc" class="hidden"></div>
 <div id="te" class="hidden"><div><b>ARRASTRA</b> cada botón a donde te quede cómodo · <b>toca</b> uno para cambiarle el tamaño</div>
