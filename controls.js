@@ -1,5 +1,6 @@
 // Menú de controles reutilizable: reasignar teclas, guardado en localStorage.
 // Uso: const ctl = makeControls({ id, title, actions:[{id,label,group}], defaults:{id:[cod1,cod2]}, slots, reserved, onChange })
+let makeControls;
 (function () {
   const PRETTY = {
     Space: 'ESPACIO', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
@@ -44,7 +45,7 @@
 #ctl-foot button:active{transform:translateY(3px);box-shadow:none}
 `;
 
-  window.makeControls = function (o) {
+  makeControls = function (o) {
     const slots = o.slots || 1, reserved = new Set(o.reserved || []);
     const KEY = 'rdv-controls-' + o.id;
     const ids = o.actions.map(a => a.id);
@@ -147,4 +148,9 @@
     addEventListener('keyup', onKey, true);
     return api;
   };
+  window.makeControls = makeControls;
 })();
+
+
+export { makeControls };
+export default makeControls;

@@ -97,3 +97,8 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MapGen = api;
 })(typeof self !== 'undefined' ? self : this);
+
+const MapGen = (typeof self !== 'undefined' ? self : this).MapGen;
+const MG = MapGen; // alias used by RPG module
+export { MapGen, MG };
+export default MapGen;

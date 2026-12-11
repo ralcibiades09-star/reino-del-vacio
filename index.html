@@ -1,43 +1,122 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Reino del Vacío</title>
 <link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#000;color:#e8e0ff;font:10px 'Press Start 2P',ui-monospace,monospace;line-height:1.6;user-select:none}
-body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:16px;text-align:center;
- background:radial-gradient(ellipse at 50% 25%,#2a1650 0%,#0a0714 60%,#000 100%)}
-h1{margin:0;font-size:clamp(20px,5vw,42px);color:#d9c8ff;letter-spacing:2px;text-shadow:3px 3px 0 #4a2bb0,6px 6px 0 #000}
-.sub{color:#8c80b8}
-.row{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
-a.mode{width:min(330px,92vw);padding:16px;text-decoration:none;color:#e8e0ff;background:#120c22;border:3px solid #7c5cf0;
- box-shadow:0 0 0 3px #000,0 0 18px #7c5cf055;transition:transform .1s}
-a.mode:hover,a.mode:focus{transform:translateY(-4px);border-color:#ffd86b;box-shadow:0 0 0 3px #000,0 0 24px #ffd86b66;outline:none}
-a.mode canvas{width:100%;height:150px;image-rendering:pixelated;background:#0b0716;border:2px solid #2d2150;display:block}
-a.mode h2{margin:14px 0 8px;font-size:15px;color:#ffd86b}
-a.mode p{margin:0;font-size:8px;line-height:2;color:#b8aee0}
-a.mode .go{display:inline-block;margin-top:12px;padding:10px 14px;background:#ffd86b;color:#1a0f3a;border:3px solid #000;box-shadow:0 4px 0 #a8801f;font-size:11px}
-a.fight .go{background:#ff6b86;box-shadow:0 4px 0 #a02a46}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:20px;text-align:center;
+  background:radial-gradient(ellipse at 50% 25%,#2a1650 0%,#0a0714 60%,#000 100%);
+  overflow-x:hidden;}
+h1{margin:0;font-size:clamp(22px,5.5vw,48px);color:#d9c8ff;letter-spacing:3px;
+  text-shadow:3px 3px 0 #4a2bb0,6px 6px 0 #000;
+  animation:titlePulse 4s ease-in-out infinite;}
+@keyframes titlePulse{0%,100%{text-shadow:3px 3px 0 #4a2bb0,6px 6px 0 #000}50%{text-shadow:4px 4px 0 #7c4df0,8px 8px 0 #000}}
+.sub{color:#8c80b8;font-size:clamp(10px,2vw,12px);margin-top:4px;}
+.row{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;perspective:500px;}
+a.mode{width:min(340px,92vw);padding:20px;text-decoration:none;color:#e8e0ff;background:#120c22;border:3px solid #7c5cf0;
+  box-shadow:0 0 0 3px #000,0 0 24px #7c5cf055;transition:transform .15s,box-shadow .15s,border-color .15s;
+  transform-style:preserve-3d;position:relative;overflow:hidden;}
+a.mode::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#7c5cf022 0%,transparent 50%,#ffd86b22 100%);opacity:0;transition:opacity .3s;pointer-events:none;}
+a.mode:hover::before,a.mode:focus::before{opacity:1;}
+a.mode:hover,a.mode:focus{transform:translateY(-6px) rotateX(2deg);border-color:#ffd86b;box-shadow:0 0 0 3px #000,0 12px 32px #ffd86b44,0 0 0 6px #7c5cf033;outline:none;z-index:10;}
+a.mode canvas{width:100%;height:160px;image-rendering:pixelated;background:#0b0716;border:2px solid #2d2150;display:block;transition:transform .3s;}
+a.mode:hover canvas{transform:scale(1.02);}
+a.mode h2{margin:16px 0 10px;font-size:16px;color:#ffd86b;text-shadow:1px 1px 0 #000;}
+a.mode p{margin:0;font-size:9px;line-height:2.1;color:#b8aee0;}
+a.mode .go{display:inline-block;margin-top:16px;padding:12px 20px;background:#ffd86b;color:#1a0f3a;border:3px solid #000;box-shadow:0 4px 0 #a8801f;font-size:12px;transition:transform .08s,box-shadow .08s;}
+a.mode .go:active{transform:translateY(3px);box-shadow:0 1px 0 #a8801f;}
+a.fight .go{background:#ff6b86;box-shadow:0 4px 0 #a02a46;}
+a.fight .go:active{box-shadow:0 1px 0 #a02a46;}
+.version{position:fixed;bottom:12px;right:12px;font-size:7px;color:#4a3a90;pointer-events:none;}
+.online-count{position:fixed;top:12px;right:12px;font-size:8px;color:#59ff8a;background:#0a1f0a;padding:6px 10px;border:2px solid #59ff8a;box-shadow:0 0 12px #59ff8a33;}
+/* Partículas de fondo */
+.bg-particle{position:fixed;pointer-events:none;z-index:0;}
+@media (prefers-reduced-motion:reduce){a.mode,a.mode canvas,a.mode .go{transition:none!important}@keyframes titlePulse{0%,100%{text-shadow:3px 3px 0 #4a2bb0,6px 6px 0 #000}}}
 </style></head><body>
+<div id="bg-particles"></div>
 <div><h1>REINO DEL VACÍO</h1><div class="sub">Elige cómo quieres jugar</div></div>
 <div class="row">
-  <a class="mode" id="rpg" href="rpg.html"><canvas id="c1" width="300" height="150"></canvas>
-    <h2>RPG</h2><p>Mundo abierto 2D<br>Explora, combate slimes<br>y juega online con amigos</p><span class="go">JUGAR ▶</span></a>
-  <a class="mode fight" id="vs" href="pelea.html"><canvas id="c2" width="300" height="150"></canvas>
-    <h2>1 vs 1</h2><p>Arena de pelea estilo arcade<br>Vs CPU, 2 jugadores<br>o por internet con sala</p><span class="go">PELEAR ▶</span></a>
+  <a class="mode" id="rpg" href="rpg.html"><canvas id="c1" width="320" height="160"></canvas>
+    <h2>RPG</h2><p>Mundo abierto 2D · 256×256 tiles<br>Explora, combate slimes<br>hasta 16 jugadores online</p><span class="go">JUGAR ▶</span></a>
+  <a class="mode fight" id="vs" href="pelea.html"><canvas id="c2" width="320" height="160"></canvas>
+    <h2>1 vs 1</h2><p>Arena estilo arcade · 4 personajes<br>Vs CPU, 2 jugadores locales<br>o online con salas</p><span class="go">PELEAR ▶</span></a>
 </div>
-<script>
+<div class="version">v1.1.0</div>
+<script type="module">
+import { ATLAS, loadAtlases, getFrame, drawSprite } from './src/shared/assets.js';
+import { SFX } from './src/shared/audio.js';
+
 // conserva ?server=… al cambiar de modo
-const q=location.search;if(q){document.getElementById('rpg').href+=q;document.getElementById('vs').href+=q}
-// vistas previas con los sprites del juego
-function load(k){return new Promise(ok=>{const im=new Image();im.onload=()=>fetch('assets/'+k+'.json').then(r=>r.json()).then(m=>ok({im,m})).catch(()=>ok(null));im.onerror=()=>ok(null);im.src='assets/'+k+'.png'})}
-function put(ctx,A,x,y,s,flip){if(!A)return;const f=A.m.idle[0];ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;
- ctx.drawImage(A.im,f.x,f.y,f.w,f.h,-f.ax*s,-f.ay*s,f.w*s,f.h*s);ctx.restore()}
-Promise.all([load('sword'),load('archer')]).then(([S,A])=>{
- const a=document.getElementById('c1').getContext('2d'),b=document.getElementById('c2').getContext('2d');
- put(a,S,90,140,.95);put(a,A,210,140,.75);
- put(b,S,95,140,.95);put(b,A,205,140,.75,true);
- b.fillStyle='#ffd86b';b.font="14px 'Press Start 2P',monospace";b.textAlign='center';b.fillText('VS',150,50)});
+const q = location.search;
+if (q) {
+  document.getElementById('rpg').href += q;
+  document.getElementById('vs').href += q;
+}
+
+// Partículas de fondo animadas
+const bgContainer = document.getElementById('bg-particles');
+const PARTICLE_COUNT = 30;
+const colors = ['#7c5cf0', '#b79cff', '#ffd86b', '#ff6fb5', '#ffc83d'];
+for (let i = 0; i < PARTICLE_COUNT; i++) {
+  const el = document.createElement('div');
+  el.className = 'bg-particle';
+  const size = Math.random() * 3 + 1;
+  const color = colors[Math.floor(Math.random() * colors.length)];
+  el.style.cssText = `width:${size}px;height:${size}px;background:${color};border-radius:50%;opacity:${Math.random()*0.5+0.1};left:${Math.random()*100}vw;top:${Math.random()*100}vh;animation:float ${10+Math.random()*20}s linear infinite;`;
+  bgContainer.appendChild(el);
+}
+// Keyframes para partículas
+const style = document.createElement('style');
+style.textContent = `@keyframes float{0%{transform:translate(0,0) scale(1);opacity:0.1}50%{opacity:0.6}100%{transform:translate(${Math.random()*200-100}px,${-Math.random()*200-100}px) scale(0);opacity:0}}`;
+document.head.appendChild(style);
+
+// Vistas previas con sprites del juego
+async function initPreviews() {
+  try {
+    await loadAtlases(['sword', 'archer'], false);
+    const S = ATLAS.sword, A = ATLAS.archer;
+    const put = (ctx, atlas, x, y, s, flip) => {
+      const f = getFrame(atlas === S ? 'sword' : 'archer', 'idle', 0);
+      if (!f) return;
+      ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(atlas.img, f.x, f.y, f.w, f.h, -f.ax * s, -f.ay * s, f.w * s, f.h * s);
+      ctx.restore();
+    };
+    const a = document.getElementById('c1').getContext('2d');
+    const b = document.getElementById('c2').getContext('2d');
+    // Fondos de preview
+    const drawPreviewBg = (ctx, w, h, isArena) => {
+      const gr = ctx.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, '#0a0520'); gr.addColorStop(0.6, '#2a1458'); gr.addColorStop(1, '#1a0f3a');
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
+      if (isArena) {
+        ctx.fillStyle = '#0d0720'; ctx.fillRect(0, h - 40, w, 40);
+        ctx.strokeStyle = '#5b3fb0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, h - 40); ctx.lineTo(w, h - 40); ctx.stroke();
+      }
+    };
+    drawPreviewBg(a, 320, 160, false);
+    drawPreviewBg(b, 320, 160, true);
+    // Sprites
+    put(a, S, 90, 130, 1.2); put(a, A, 230, 130, 1.0);
+    put(b, S, 100, 130, 1.2); put(b, A, 220, 130, 1.0, true);
+    // Texto VS
+    b.fillStyle = '#ffd86b'; b.font = "18px 'Press Start 2P',monospace"; b.textAlign = 'center';
+    b.fillText('VS', 160, 50);
+    b.fillStyle = '#7c5cf0'; b.font = "10px 'Press Start 2P',monospace";
+    b.fillText('ARENA', 160, 70);
+  } catch (e) {
+    console.warn('Preview load failed:', e);
+  }
+}
+initPreviews();
+
+// Hover sound en botones
+document.querySelectorAll('a.mode').forEach(el => {
+  el.addEventListener('mouseenter', () => SFX.uiSelect());
+});
 </script></body></html>

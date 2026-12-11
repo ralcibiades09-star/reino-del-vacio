@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Reino del Vacío</title>
+<title>Reino del Vacío — RPG</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -80,6 +80,9 @@
   #ctlhud:hover { opacity:1; border-color:#ffd86b; }
   #toast { position:absolute; left:50%; top:16px; transform:translateX(-50%); font-size:9px; color:#ffd86b; text-shadow:2px 2px 0 #000; white-space:nowrap; }
   @media (max-width:760px){ #board,#feed{display:none} #minimap canvas{width:110px;height:110px} .slot{width:44px;height:44px} .slot .n{display:none} #plate{width:210px} }
+
+  /* Vignette overlay */
+  #vignette { position:fixed; inset:0; pointer-events:none; z-index:100; opacity:0; transition:opacity 0.5s; }
 </style>
 </head>
 <body>
@@ -139,8 +142,8 @@
   <button id="ctlhud" title="Cambiar controles">⌨</button>
 </div>
 
-<script src="mapgen.js"></script>
-<script src="controls.js"></script>
-<script src="game.js"></script>
+<div id="vignette"></div>
+
+<script type="module" src="./src/rpg/main.js"></script>
 </body>
 </html>
