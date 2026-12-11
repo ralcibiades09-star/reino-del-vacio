@@ -354,7 +354,7 @@ Object.assign(CL.fan,{w:'ABANICOS DE SEDA',pt:[8,0,28,28],pc:[4,0,34,34],
  S:[{nm:'ABANICO VOLADOR',cd:5,a:'attack',ar:1,spc:1,orb:1,su:.14,ac:.02,rc:.3,d:7,r:640,sp:470,w:30,h:7,st:.3,pb:90},
     {nm:'DANZA ASCENDENTE',cd:7,a:'dance',up:380,vx:50,inv:.24,su:.06,ac:.3,rc:.34,d:10,r:96,st:.4,pb:100,lau:1}],
  T:{nm:'GIRO DE SEDA',a:'dance',su:.12,ac:.05,rc:.42,d:11,r:62,st:.5,pb:270,lau:1}});
-Object.assign(CL.staff,{w:'BASTÓN SAGRADO',pt:[8,0,28,28],pc:[4,0,34,34],
+Object.assign(CL.staff,{w:'BASTÓN SAGRADO',pt:[150,80,28,28],pc:[80,60,120,150],
   S:[{nm:'ONDA DE KI',cd:6,a:'combo',ar:1,spc:1,orb:1,su:.18,ac:.02,rc:.34,d:9,r:640,sp:380,w:36,h:10,st:.36,pb:120},
      {nm:'TELETRANSPORTE',cd:8,a:'tele',up:350,vx:60,inv:.25,su:.08,ac:.25,rc:.36,d:12,r:90,st:.45,pb:130,lau:1}],
   T:{nm:'AGARRE DE KI',a:'counter',su:.14,ac:.06,rc:.44,d:13,r:64,st:.55,pb:300,lau:1}});
