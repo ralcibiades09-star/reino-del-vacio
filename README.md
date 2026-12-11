@@ -9,6 +9,10 @@ No necesita instalar nada más que **Node.js 16 o superior**.
 Abre http://localhost:8080 — menú principal: elige **RPG** (`rpg.html`) o **1 vs 1** (`pelea.html`).
 Si ejecutaste `npm run build`, el servidor sirve `dist/` automáticamente; si no, sirve el código fuente.
 
+**En línea (GitHub Pages):** https://ralcibiades09-star.github.io/reino-del-vacio/
+La versión de Pages es estática: el RPG y la arena funcionan, pero el multijugador online
+(WebSocket) necesita correr `node server.js` en local o en un servidor.
+
 ## Jugar con amigos
 - **Misma red WiFi:** al arrancar, el servidor imprime `http://192.168.x.x:8080`. Pásales ese enlace.
 - **Por Internet (rápido, sin abrir puertos):** con el servidor corriendo, ejecuta
