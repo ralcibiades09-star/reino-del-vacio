@@ -56,6 +56,11 @@ class AudioSystem {
     return this.enabled && this.ctx;
   }
 
+  /** Inicializa/reanuda el contexto de audio (API pública). */
+  ensure() {
+    return this._ensureCtx();
+  }
+
   // ---- Volumen ----
   setMaster(v) { this.volume.master = Math.max(0, Math.min(1, v)); if (this.masterGain) this.masterGain.gain.value = this.volume.master; }
   setSfx(v) { this.volume.sfx = Math.max(0, Math.min(1, v)); if (this.sfxGain) this.sfxGain.gain.value = this.volume.sfx; }

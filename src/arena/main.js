@@ -1000,8 +1000,14 @@ function addSettingsButton(){
   if(!ub || document.getElementById('settingsBtn')) return;
   const b = document.createElement('button');
   b.id='settingsBtn'; b.title='Ajustes'; b.textContent='⚙';
-  b.onclick=()=>{ try{audio.ensure(); createSettingsPanel();}catch(e){console.error(e);} };
+  b.onclick=()=>{ try{audio.ensure();}catch(e){}; try{createSettingsPanel();}catch(e){console.error(e);} };
   ub.appendChild(b);
+}
+
+// Ajustes accesibles también desde el menú de selección de personaje.
+function addMenuSettingsButton(){
+  const b=document.getElementById('settings-menu');
+  if(b) b.onclick=()=>{ try{audio.ensure();}catch(e){}; try{createSettingsPanel();}catch(e){console.error(e);} };
 }
 
 function showArenaHint(){
@@ -1023,5 +1029,6 @@ function showArenaHint(){
 // boot
 loadSettings();
 addSettingsButton();
+addMenuSettingsButton();
 try{ MUSIC.play('menu'); }catch(e){}
 showArenaHint();
