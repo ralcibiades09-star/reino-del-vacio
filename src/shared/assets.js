@@ -239,6 +239,6 @@ export async function preloadCritical() {
   // Fuentes
   await document.fonts.ready;
   // Atlas base para menús
-  await loadAtlases(['sword', 'archer', 'fan', 'chain'], false);
-  await loadAtlases(['sword', 'archer', 'fan', 'chain'], true);
+  await loadAtlases(['sword', 'archer', 'fan', 'chain', 'staff'], false);
+  await loadAtlases(['sword', 'archer', 'fan', 'chain', 'staff'], true);
 }

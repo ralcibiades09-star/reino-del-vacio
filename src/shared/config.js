@@ -97,6 +97,7 @@ export const CONFIG = {
     archer: { primary: '#ffd86b', secondary: '#e8b842', accent: '#fff6c0', name: 'ARQUERA' },
     fan: { primary: '#ff6fb5', secondary: '#c81e6a', accent: '#ffd6ec', name: 'ABANICO' },
     chain: { primary: '#ffc83d', secondary: '#e09a00', accent: '#fff3a0', name: 'CADENA' },
+    staff: { primary: '#34d399', secondary: '#10b981', accent: '#a7f3d0', name: 'MONJE' },
   },
 
   // Paletas para efectos
@@ -105,6 +106,7 @@ export const CONFIG = {
     archer: ['#ffffff', '#fff6c0', '#ffd86b', '#ff8a2b', '#b8330a'],
     fan: ['#ffffff', '#ffd6ec', '#ff6fb5', '#c81e6a', '#5a0a3a'],
     chain: ['#ffffff', '#fff3a0', '#ffd23a', '#e09a00', '#6a3a00'],
+    staff: ['#ffffff', '#a7f3d0', '#34d399', '#059669', '#022c22'],
     hit: ['#ffffff', '#fff3a0', '#ffc83d', '#ff7a1a', '#c8300a'],
     guard: ['#7fc8ff', '#4a86ff', '#2d5fe0'],
     void: ['#6a3cff', '#b79cff', '#d9c8ff'],
