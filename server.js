@@ -22,7 +22,8 @@ const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
   '.gif': 'image/gif', '.svg': 'image/svg+xml', '.json': 'application/json', '.ico': 'image/x-icon',
-  '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.woff2': 'font/woff2', '.woff': 'font/woff'
+  '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.woff2': 'font/woff2', '.woff': 'font/woff',
+  '.webmanifest': 'application/manifest+json'
 };
 const PRIVATE = new Set(['server.js', 'package.json', 'package-lock.json', 'README.md']);
 const DIST = path.join(__dirname, 'dist');
@@ -40,6 +41,7 @@ function resolveFile(rel) {
 }
 const server = http.createServer((req, res) => {
   let url = decodeURIComponent((req.url || '/').split('?')[0]);
+  if (url === '/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('OK'); }
   if (url === '/') url = '/index.html';
   const rel = path.normalize(url).replace(/^([/\\])+/, '');
   if (PRIVATE.has(rel)) { res.writeHead(404); return res.end('404'); }
@@ -47,7 +49,10 @@ const server = http.createServer((req, res) => {
   if (!file || !MIME[path.extname(file).toLowerCase()]) { res.writeHead(404); return res.end('404'); }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); return res.end('404'); }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()], 'Cache-Control': 'no-cache' });
+    const ext = path.extname(file).toLowerCase();
+    const isStaticMedia = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.ico', '.mp3', '.ogg', '.wav', '.woff2', '.woff'].includes(ext) || file.includes(`${path.sep}assets${path.sep}`);
+    const cacheControl = isStaticMedia ? 'public, max-age=604800' : 'no-cache';
+    res.writeHead(200, { 'Content-Type': MIME[ext], 'Cache-Control': cacheControl });
     res.end(data);
   });
 });
