@@ -46,22 +46,24 @@ const BG=document.createElement('canvas');BG.width=W;BG.height=H;
  q.putImageData(d,0,0);x.imageSmoothingEnabled=false;x.clearRect(0,0,W,H);x.drawImage(s,0,0,W,H)})();
 
 // ---------- escenarios multicapa: 4 fondos seleccionables y rotativos ----------
-// Cada escenario se trocea en 3 capas (cielo / término medio / primer plano) que se
-// desplazan a distinta velocidad según la posición media de los jugadores.
+// La imagen completa se muestra ajustada al área de juego (16:9) y se panea con
+// parallax según la posición media de los jugadores; encima van partículas y clima.
 const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-const LOW_W=320,LOW_H=180;
+const LOW_W=480,LOW_H=270;
+// Margen extra del fondo para poder paneharlo sin que se vean los bordes.
+const BG_OVX=16,BG_OVY=9;
 const STAGES=[
  {key:'eclipse-volcan',file:'fondos/eclipse-volcan.jpg',name:'ECLIPSE DE VOLCÁN',col:'#ff7a2a',col2:'#ffd86b',flash:'#ffcf7a',
-  tint:'#1a0a16',midTint:'#2a0c12',foreTint:'#10050a',ambCount:56,
+  tint:'#1a0a16',ambCount:56,
   ambCols:['#ffb21a','#ff6a2a','#ffe9a0','#ff4a1a'],ambVy:[-30,-10],ambVx:[-6,10],ambSize:[1,3],focus:[.63,.23]},
  {key:'rios-lava',file:'fondos/rios-lava.jpg',name:'RÍOS DE LAVA',col:'#ff5a1a',col2:'#ffd23a',flash:'#ff9a3a',
-  tint:'#1a0808',midTint:'#3a0c08',foreTint:'#120406',ambCount:62,
+  tint:'#1a0808',ambCount:62,
   ambCols:['#ffd23a','#ff7a1a','#ffe9a0','#ff3a08'],ambVy:[-38,-14],ambVx:[-4,12],ambSize:[1,3],focus:[.5,.3]},
  {key:'canon-atardecer',file:'fondos/canon-atardecer.jpg',name:'CAÑÓN DEL ATARDECER',col:'#ffb21a',col2:'#ffd86b',flash:'#ffe0a0',
-  tint:'#1c0e12',midTint:'#2a1410',foreTint:'#12080a',ambCount:46,
+  tint:'#1c0e12',ambCount:46,
   ambCols:['#ffd86b','#ffb21a','#ffe9a0','#ff8a2b'],ambVy:[-4,8],ambVx:[-18,18],ambSize:[1,2],focus:[.5,.2]},
  {key:'castillo-purpura',file:'fondos/castillo-purpura.jpg',name:'CASTILLO PÚRPURA',col:'#b79cff',col2:'#ff6fb5',flash:'#d9c8ff',
-  tint:'#0c0720',midTint:'#1a0c36',foreTint:'#080414',ambCount:50,
+  tint:'#0c0720',ambCount:50,
   ambCols:['#b79cff','#d9c8ff','#7c5cf0','#ff6fb5'],ambVy:[-7,5],ambVx:[-12,12],ambSize:[1,3],focus:[.5,.28],
   wins:[[.31,.41,3,4],[.36,.44,4,3],[.42,.38,3,5],[.48,.46,4,4],[.55,.4,3,4],[.61,.45,4,3],[.66,.39,3,4],[.71,.44,3,5],[.45,.55,5,3],[.58,.56,4,3]]}
 ];
@@ -78,28 +80,31 @@ function ditherCtx(x,w,h,amt){
   x.putImageData(d,0,0);
  }catch(e){}
 }
-function makeStageLayer(img,crop,dest,tint,tintA,amt){
- const lw=Math.max(1,Math.round(LOW_W*dest.w/W)),lh=Math.max(1,Math.round(LOW_H*dest.h/H));
- const low=document.createElement('canvas');low.width=lw;low.height=lh;const lx=low.getContext('2d');
- lx.imageSmoothingEnabled=true;lx.drawImage(img,crop.x,crop.y,crop.w,crop.h,0,0,lw,lh);
- if(tint){lx.globalCompositeOperation='source-atop';lx.globalAlpha=tintA;lx.fillStyle=tint;lx.fillRect(0,0,lw,lh);lx.globalAlpha=1;lx.globalCompositeOperation='source-over'}
- ditherCtx(lx,lw,lh,amt);
+function makeStageFill(img){
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
- x.imageSmoothingEnabled=false;x.drawImage(low,0,0,lw,lh,dest.x,dest.y,dest.w,dest.h);
+ const low=document.createElement('canvas');low.width=LOW_W;low.height=LOW_H;const lx=low.getContext('2d');
+ lx.imageSmoothingEnabled=true;lx.drawImage(img,0,0,low.width,low.height);
+ ditherCtx(lx,low.width,low.height,6);
+ x.imageSmoothingEnabled=false;x.drawImage(low,0,0,low.width,low.height,0,0,W,H);
  return c;
 }
 function buildStageLayers(def,img){
- const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,layers=[];
- const mk=(crop,dest,tint,tintA,amt,par,shake,alpha,drift,driftSpeed,phase)=>layers.push({
-  c:makeStageLayer(img,crop,dest,tint,tintA,amt),par,shake,alpha,drift,driftSpeed,phase:phase||0});
- mk({x:0,y:0,w:iw,h:ih},{x:0,y:0,w:W,h:H},def.tint,.1,10,.035,.2,1,1.4,.18,1.7);
- mk({x:0,y:ih*.3,w:iw,h:ih*.7},{x:0,y:H*.3,w:W,h:H*.7},def.midTint,.34,12,.14,.6,.92,2.1,.32,3.1);
- mk({x:0,y:ih*.66,w:iw,h:ih*.34},{x:0,y:H*.58,w:W,h:H*.42},def.foreTint,.55,14,.34,1,.88,1.2,.5,5.2);
- def.layers=layers;
+ // Un solo fondo completo a 16:9 (la imagen original ya es 640x360 de proporción):
+ // se dibuja entero, con un pequeño margen extra para poder desplazarlo con el parallax.
+ // Así nunca se recorta ni se parten las capas.
+ const cw=W+BG_OVX*2,ch=H+BG_OVY*2;
+ const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
+ const low=document.createElement('canvas');low.width=LOW_W;low.height=LOW_H;const lx=low.getContext('2d');
+ lx.imageSmoothingEnabled=true;lx.drawImage(img,0,0,low.width,low.height);
+ if(def.tint){lx.globalCompositeOperation='source-atop';lx.globalAlpha=.06;lx.fillStyle=def.tint;lx.fillRect(0,0,low.width,low.height);lx.globalAlpha=1;lx.globalCompositeOperation='source-over'}
+ ditherCtx(lx,low.width,low.height,6);
+ x.imageSmoothingEnabled=false;x.drawImage(low,0,0,low.width,low.height,0,0,cw,ch);
+ def.fillC=makeStageFill(img);
+ def.layers=[{c,ox:-BG_OVX,oy:-BG_OVY,alpha:1,drift:1.6,driftSpeed:.2,phase:1.7}];
 }
 STAGES.forEach(def=>{const im=new Image();im.decoding='async';im.onload=()=>buildStageLayers(def,im);im.onerror=()=>{};im.src=def.file;def.img=im});
 function stageDef(){return STAGES[stageIdx]}
-function stageFillSrc(){const d=stageDef();return d.layers&&d.layers[0]?d.layers[0].c:BG}
+function stageFillSrc(){const d=stageDef();return d.fillC||(d.layers&&d.layers[0]?d.layers[0].c:BG)}
 function makeAmb(def){
  const p={x:rnd(-10,W+10),y:rnd(0,H),vx:rnd(def.ambVx[0],def.ambVx[1]),vy:rnd(def.ambVy[0],def.ambVy[1]),
   size:rnd(def.ambSize[0],def.ambSize[1]),c:def.ambCols[(Math.random()*def.ambCols.length)|0],
@@ -216,13 +221,15 @@ function drawStageBackground(){
  const def=stageDef();
  if(!def.layers||!def.layers.length){g.imageSmoothingEnabled=false;g.drawImage(BG,0,0);return}
  g.imageSmoothingEnabled=false;
- const off=stageFocus-W/2,kx=stageFx.kx,ky=stageFx.ky;
+ const off=clamp(stageFocus-W/2,-W*.28,W*.28);
  for(const L of def.layers){
-  const x=off*L.par+kx*L.shake+Math.sin(fl*L.driftSpeed+L.phase)*L.drift,y=ky*L.shake*.35,bx=Math.round(x/2)*2;
+  // Paneo suave según la posición de los jugadores: el fondo se mueve entero,
+  // sin cortar la composición y sin reflejar los bordes.
+  const panX=off*.10+stageFx.kx*.3+Math.sin(fl*L.driftSpeed+L.phase)*L.drift;
+  const panY=stageFx.ky*.22+Math.sin(fl*L.driftSpeed*.7+L.phase)*.8;
+  const x=clamp((L.ox||0)+panX,-BG_OVX,BG_OVX),y=clamp((L.oy||0)+panY,-BG_OVY,BG_OVY);
   g.save();g.globalAlpha=L.alpha;
-  for(let i=-1;i<=1;i++){const tx=bx+i*W;
-   if(i&1){g.save();g.translate(tx+W,y);g.scale(-1,1);g.drawImage(L.c,0,0);g.restore()}
-   else g.drawImage(L.c,tx,y)}
+  g.drawImage(L.c,Math.round(x/2)*2,Math.round(y/2)*2);
   g.restore();
  }
 }
@@ -242,10 +249,10 @@ function drawEclipseOverlay(def){
  g.restore();
 }
 function drawLavaOverlay(def){
- const y0=H*.62,glow=.13+stageFx.glow*.35;
- const gr=g.createLinearGradient(0,y0,0,H);gr.addColorStop(0,'rgba(255,90,10,0)');gr.addColorStop(1,`rgba(255,70,8,${Math.min(.55,glow)})`);
+ const y0=H*.7,glow=.1+stageFx.glow*.3;
+ const gr=g.createLinearGradient(0,y0,0,H);gr.addColorStop(0,'rgba(255,90,10,0)');gr.addColorStop(1,`rgba(255,70,8,${Math.min(.32,glow)})`);
  g.fillStyle=gr;g.fillRect(0,y0,W,H-y0);
- g.save();for(let i=0;i<4;i++){const y=H-14-i*9;g.globalAlpha=.18+stageFx.glow*.25;g.fillStyle=i%2?def.col2:def.col;
+ g.save();for(let i=0;i<4;i++){const y=H-14-i*9;g.globalAlpha=.13+stageFx.glow*.16;g.fillStyle=i%2?def.col2:def.col;
   for(let x=0;x<W;x+=8){const yy=y+Math.sin(x*.045+fl*(1.8+i*.25)+i)*2.5;g.fillRect(x,yy,6,2)}}g.restore();
  if(stageFx.wave>0){const u=1-stageFx.wave;g.save();g.globalAlpha=stageFx.wave*.8;g.strokeStyle=def.col2;g.lineWidth=2;
   g.beginPath();g.ellipse(stageFx.waveX,Math.min(FY,stageFx.waveY),30+u*250,8+u*34,0,0,6.283);g.stroke();g.restore()}
@@ -831,19 +838,22 @@ function drawFill(){
  g.setTransform(s,0,0,s,x0,y0);g.imageSmoothingEnabled=false}
 function draw(){
  drawFill();g.save();if(shake>0)g.translate(rnd(-shake,shake)|0,rnd(-shake,shake)|0);
+ // Fondo, ambiente y clima van en espacio de pantalla: así el zoom de la cámara
+ // no recorta la imagen y el escenario se ve completo.
+ if(!w.sup){drawStageBackground();drawStageOverlay();drawAmbient(false)}
+ g.save();
  const z=cam.z,left=clamp(cam.x-W/(2*z),0,W-W/z),top=H-H/z;g.scale(z,z);g.translate(-left,-top);
- if(w.sup)drawSup();else{
-  drawStageBackground();drawStageOverlay();drawAmbient(false);
- }
+ if(w.sup)drawSup();
  if(!w.sup)pl.forEach(p=>{const hw=Math.round((26+Math.min(10,Math.abs(p.vs||0)/30))*(1-Math.min(.5,p.y/200))/2)*2,cx=Math.round((p.x-Math.sign(p.vs||0)*Math.min(8,Math.abs(p.vs||0)/40))/2)*2;g.fillStyle='#000';g.globalAlpha=.45;
   for(let j=-2;j<=2;j++){const w2=Math.round(hw*Math.sqrt(1-(j*j)/7.5)/2)*2;g.fillRect(cx-w2,FY+2+j*2,w2*2,2)}g.globalAlpha=1});
  GH.forEach(drawGH);
  const o=pl.slice().sort((a,b)=>(a.st==='ko'?-1:0)-(b.st==='ko'?-1:0)||(a.st==='atk')-(b.st==='atk'));o.forEach(drawP);
  PR.forEach(drawPR);FX.forEach(drawFX);
  pl.forEach(p=>{if(p.spT>0&&p.spn){const y=FY-p.y-118-(1-Math.min(1,p.spT))*16;g.globalAlpha=Math.min(1,p.spT*4);T(p.spn,clamp(p.x,62,W-62),y,8,p.spc||'#fff');g.globalAlpha=1}});SP.forEach(s=>{g.fillStyle=s.c;const n=s.l>.1?PX:1;g.fillRect(Math.round(s.x/PX)*PX,Math.round(s.y/PX)*PX,n,n)});
+ drawQuote();
+ g.restore();
  if(!w.sup)drawAmbient(true);
  drawStageTitle();
- drawQuote();
  g.restore();
  if(flash>0){g.save();g.globalAlpha=Math.min(1,flash);g.fillStyle='#fff';g.fillRect(-W,-H,W*3,H*3);g.restore()}
  if(w.sup)drawBanner();
