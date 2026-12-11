@@ -354,7 +354,7 @@ Object.assign(CL.fan,{w:'ABANICOS DE SEDA',pt:[8,0,28,28],pc:[4,0,34,34],
  S:[{nm:'ABANICO VOLADOR',cd:5,a:'attack',ar:1,spc:1,orb:1,su:.14,ac:.02,rc:.3,d:7,r:640,sp:470,w:30,h:7,st:.3,pb:90},
     {nm:'DANZA ASCENDENTE',cd:7,a:'dance',up:380,vx:50,inv:.24,su:.06,ac:.3,rc:.34,d:10,r:96,st:.4,pb:100,lau:1}],
  T:{nm:'GIRO DE SEDA',a:'dance',su:.12,ac:.05,rc:.42,d:11,r:62,st:.5,pb:270,lau:1}});
-Object.assign(CL.staff,{w:'BASTÓN SAGRADO',pt:[150,80,28,28],pc:[80,60,120,150],
+Object.assign(CL.staff,{w:'BASTÓN SAGRADO',pt:[180,70,28,28],pc:[100,30,260,300],
   S:[{nm:'ONDA DE KI',cd:6,a:'combo',ar:1,spc:1,orb:1,su:.18,ac:.02,rc:.34,d:9,r:640,sp:380,w:36,h:10,st:.36,pb:120},
      {nm:'TELETRANSPORTE',cd:8,a:'tele',up:350,vx:60,inv:.25,su:.08,ac:.25,rc:.36,d:12,r:90,st:.45,pb:130,lau:1}],
   T:{nm:'AGARRE DE KI',a:'counter',su:.14,ac:.06,rc:.44,d:13,r:64,st:.55,pb:300,lau:1}});
@@ -489,7 +489,7 @@ const BUFK=['p','k','x','up','dd','s1','s2','th'];
 const mk=(cls,i)=>{const p={cls,i,wins:0,ai:null,bf:{},pv:{},tp:{}};rst(p,i);return p};
 function rst(p,i){Object.assign(p,{x:i?W/2+110:W/2-110,y:0,vx:0,vy:0,face:i?-1:1,hp:100,lag:100,m:0,am:0,amCd:0,gd:100,gdT:0,hist:[],spn:'',spT:0,spc:'#fff',st:'idle',t:0,at:0,anim:'idle',fi:0,atk:null,aired:0,bounced:0,
  sx:1,sy:1,rot:0,hf:0,inv:0,tcd:0,wfx:0,scd:[0,0],sqT:0,cmb:0,cmbT:0,js:0,stun:.3,gt:0,wt:0,dq:0,dqT:0,bf:{},pv:{},tp:{}})}
-function startMatch(){try{audio.ensure(); MUSIC.stop(); MUSIC.play('battle');}catch(e){} pl=[mk(sel[0],0),mk(sel[1],1)];if(cpu)pl[1].ai={t:0,cd:0,atk:null,in:{l:0,r:0,dn:0,up:0,p:0,k:0,x:0,dd:0}};rn=1;scene='fight';$('menu').classList.add('hidden');startRound()}
+function startMatch(){try{audio.ensure(); MUSIC.stop(); MUSIC.play('battle');}catch(e){} pl=[mk(sel[0],0),mk(sel[1],1)];if(cpu)pl[1].ai={t:0,cd:0,atk:null,in:{l:0,r:0,dn:0,up:0,p:0,k:0,x:0,dd:0}};rn=1;scene='fight';$('menu').classList.add('hidden');startRound(); if(TOUCH&&!document.fullscreenElement){const d=document,e=d.documentElement; const f=e.requestFullscreen||e.webkitRequestFullscreen; if(f)try{const r=f.call(e,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(x){} try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(x){}}}
 function startRound(){if(stageAuto&&stageRounds++>0)setStage(stageIdx+1);pl.forEach((p,i)=>rst(p,i));PR.length=SP.length=FX.length=GH.length=0;ts=1;tsT=0;hs=0;flash=0;w={ph:'intro',t:0,tm:60,win:-1,msg:'',sup:null,q:null}}
 function showMenu(){scene='menu';$('menu').classList.remove('hidden');$('lobby').classList.add('hidden'); try{MUSIC.play('menu');}catch(e){} }
 const nz=(p,k)=>p.bf[k]>0;
@@ -913,7 +913,8 @@ $('exb').onclick=()=>{if(scene==='fight'){net?netLeave(''):showMenu()}};
 function syncUI(){const f=scene==='fight';document.body.classList.toggle('nofight',!f);document.body.classList.toggle('touch',TOUCH);
  tc.classList.toggle('hidden',!((f&&TOUCH)||tedit))}
 setInterval(syncUI,150);syncUI();
-$('go').addEventListener('click',()=>{if(TOUCH&&!document.fullscreenElement)fsToggle()});
+// Fullscreen se pide al iniciar la partida (startMatch), no al clickar el botón del menú
+// $('go').addEventListener('click',()=>{if(TOUCH&&!document.fullscreenElement)fsToggle()});
 addEventListener('resize',rs);addEventListener('orientationchange',()=>setTimeout(rs,200));rs();
 
 // ---------- online: el anfitrión simula, el servidor solo reenvía ----------
