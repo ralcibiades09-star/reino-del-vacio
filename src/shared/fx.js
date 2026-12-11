@@ -172,7 +172,7 @@ export class ScreenEffects {
 }
 
 // ---- Efectos específicos de combate ----
-export function spawnHitEffect(x, y, damage, attackerClass, isCrit = false, isSuper = false) {
+export function spawnHitEffect(x, y, damage, attackerClass, isCrit = false, isSuper = false, hitDirection = 0) {
   const palette = getPalette(attackerClass);
   const effects = [];
 
@@ -180,31 +180,42 @@ export function spawnHitEffect(x, y, damage, attackerClass, isCrit = false, isSu
   if (isSuper) {
     screenEffects.hitPause(CONFIG.COMBAT.HIT_PAUSE_SUPER);
     screenEffects.addShake(CONFIG.COMBAT.SCREEN_SHAKE_HEAVY / 10);
-    screenEffects.flash(0.8, palette[1], 0.3);
+    screenEffects.flash(0.9, '#ffffff', 0.25); // Flash blanco intenso
     screenEffects.freeze(8);
   } else if (isCrit || damage >= 20) {
     screenEffects.hitPause(CONFIG.COMBAT.HIT_PAUSE_STRONG);
     screenEffects.addShake(CONFIG.COMBAT.SCREEN_SHAKE_MEDIUM / 10);
-    screenEffects.flash(0.4, '#ffffff', 0.15);
+    screenEffects.flash(0.6, '#ffffff', 0.12); // Flash blanco
   } else {
     screenEffects.hitPause(CONFIG.COMBAT.HIT_PAUSE_BASE);
     screenEffects.addShake(CONFIG.COMBAT.SCREEN_SHAKE_LIGHT / 10);
+    screenEffects.flash(0.3, '#ffffff', 0.08); // Flash blanco sutil
   }
 
   // Partículas de impacto
   const color = isCrit ? '#ffd86b' : isSuper ? palette[1] : '#ffffff';
   effects.push(...spawnBurst(x, y, color, isSuper ? 20 : isCrit ? 12 : 6, [50, 180], [0.2, 0.6], 2));
 
-  // Chispas direccionales
-  for (let i = 0; i < (isSuper ? 15 : 8); i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const speed = 100 + Math.random() * 200;
-    effects.push(spawnParticle(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, 0.15 + Math.random() * 0.15,
-      i % 2 === 0 ? '#ffffff' : palette[2], 2, 500));
+  // Chispas direccionales (hacia la dirección del golpe)
+  const sparkCount = isSuper ? 20 : isCrit ? 14 : 10;
+  for (let i = 0; i < sparkCount; i++) {
+    // Distribución direccional: más chispas en la dirección del golpe
+    const baseAngle = hitDirection || Math.random() * Math.PI * 2;
+    const spread = isSuper ? Math.PI * 1.5 : Math.PI;
+    const angle = baseAngle + (Math.random() - 0.5) * spread;
+    const speed = 150 + Math.random() * (isSuper ? 400 : 250);
+    const life = 0.1 + Math.random() * 0.2;
+    const sparkColor = i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#ffffaa' : palette[2];
+    effects.push(spawnParticle(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, life, sparkColor, 2, 500));
   }
 
-  // Ring effect
-  effects.push(spawnRing(x, y, isSuper ? 120 : 60, color, isSuper ? 0.5 : 0.3));
+  // Ring effect expansivo
+  effects.push(spawnRing(x, y, isSuper ? 140 : isCrit ? 80 : 50, '#ffffff', isSuper ? 0.5 : 0.3));
+
+  // Flash blanco adicional en pantalla (overlay)
+  if (isSuper || isCrit) {
+    screenEffects.flash(isSuper ? 0.7 : 0.4, '#ffffff', isSuper ? 0.2 : 0.1);
+  }
 
   return effects;
 }
@@ -216,8 +227,23 @@ export function spawnRing(x, y, maxRadius, color, life = 0.4) {
 }
 
 export function spawnSlash(x, y, angle, length, color, life = 0.22, flip = 1) {
-  const s = getFromPool(pools.slashes, () => ({ x: 0, y: 0, angle: 0, length: 0, maxLength: 0, color: '#fff', life: 0, maxLife: 0, progress: 0, flip: 1 }));
-  s.x = x; s.y = y; s.angle = angle; s.length = 0; s.maxLength = length; s.color = color; s.life = life; s.maxLife = life; s.progress = 0; s.flip = flip;
+  const s = getFromPool(pools.slashes, () => ({ x: 0, y: 0, angle: 0, length: 0, maxLength: 0, color: '#fff', life: 0, maxLife: 0, progress: 0, flip: 1, trail: [] }));
+  s.x = x; s.y = y; s.angle = angle; s.length = 0; s.maxLength = length; s.color = color; s.life = life; s.maxLife = life; s.progress = 0; s.flip = flip; s.trail = [];
+  return s;
+}
+
+/** Estela curva de arma (weapon trail) - genera puntos de control para curva bezier */
+export function spawnWeaponTrail(x, y, angle, length, color, life = 0.3, segments = 8) {
+  const trail = [];
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments;
+    const curveOffset = Math.sin(t * Math.PI) * length * 0.15;
+    const rx = Math.cos(angle) * length * t + Math.cos(angle + Math.PI/2) * curveOffset * (Math.random() - 0.5);
+    const ry = Math.sin(angle) * length * t + Math.sin(angle + Math.PI/2) * curveOffset * (Math.random() - 0.5);
+    trail.push({ x: x + rx, y: y + ry, alpha: 1 - t * 0.3 });
+  }
+  const s = getFromPool(pools.slashes, () => ({ x: 0, y: 0, angle: 0, length: 0, maxLength: 0, color: '#fff', life: 0, maxLife: 0, progress: 0, flip: 1, trail: [], isCurved: true }));
+  s.x = x; s.y = y; s.angle = angle; s.length = 0; s.maxLength = length; s.color = color; s.life = life; s.maxLife = life; s.progress = 0; s.flip = 1; s.trail = trail; s.isCurved = true;
   return s;
 }
 
@@ -357,40 +383,92 @@ export function drawEffects(ctx, effects, camX, camY, Z) {
     ctx.stroke();
   }
 
-  // Slashes (estela de arma)
+  // Slashes (estela de arma) - soporte para estelas curvas (weapon trails)
   for (const s of slashes) {
     const u = s.progress;
     const head = Math.min(1, u * 3.5);
     const tail = Math.max(0, (u - 0.15) * 1.5);
     const len = s.maxLength;
     const color = s.color;
-    ctx.strokeStyle = color;
-    ctx.lineCap = 'round';
-    for (let t = tail; t <= head; t += 0.03) {
-      const q = (t - tail) / Math.max(0.05, head - tail);
-      const th = 9 * Math.sin(Math.min(1, q) * 2.8 + 0.2) * (1 - u * 0.5);
-      const rx = Math.cos(s.angle) * len * t;
-      const ry = Math.sin(s.angle) * len * t * 0.9;
-      const sx = Math.round((s.x - camX + rx) * Z / PX) * PX;
-      const sy = Math.round((s.y - camY + ry) * Z / PX) * PX;
-      ctx.lineWidth = Math.max(PX, Math.round(th * Z / PX) * PX);
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(sx + Math.cos(s.angle) * 2, sy + Math.sin(s.angle) * 2);
-      ctx.stroke();
+    
+    if (s.isCurved && s.trail && s.trail.length > 2) {
+      // Estela curva con glow (weapon trail)
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const trailAlpha = 1 - u * 0.7;
+      
+      // Dibujar múltiples capas para efecto de glow
+      for (let layer = 0; layer < 3; layer++) {
+        const layerAlpha = trailAlpha * (0.3 + layer * 0.2);
+        const layerWidth = (9 + layer * 4) * (1 - u * 0.4);
+        ctx.globalAlpha = layerAlpha;
+        ctx.strokeStyle = layer === 0 ? '#ffffff' : layer === 1 ? color : '#ffffff';
+        ctx.lineWidth = Math.max(PX, Math.round(layerWidth * Z / PX) * PX);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        
+        ctx.beginPath();
+        for (let i = 0; i < s.trail.length; i++) {
+          const pt = s.trail[i];
+          const px = Math.round((s.x - camX + (pt.x - s.x)) * Z / PX) * PX;
+          const py = Math.round((s.y - camY + (pt.y - s.y)) * Z / PX) * PX;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else {
+      // Estela recta original (compatibilidad)
+      ctx.strokeStyle = color;
+      ctx.lineCap = 'round';
+      for (let t = tail; t <= head; t += 0.03) {
+        const q = (t - tail) / Math.max(0.05, head - tail);
+        const th = 9 * Math.sin(Math.min(1, q) * 2.8 + 0.2) * (1 - u * 0.5);
+        const rx = Math.cos(s.angle) * len * t;
+        const ry = Math.sin(s.angle) * len * t * 0.9;
+        const sx = Math.round((s.x - camX + rx) * Z / PX) * PX;
+        const sy = Math.round((s.y - camY + ry) * Z / PX) * PX;
+        ctx.lineWidth = Math.max(PX, Math.round(th * Z / PX) * PX);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + Math.cos(s.angle) * 2, sy + Math.sin(s.angle) * 2);
+        ctx.stroke();
+      }
     }
   }
 
-  // Beams (láseres, rayos)
+  // Beams (láseres, rayos) - con glow dinámico (lighter)
   for (const b of beams) {
     const u = 1 - b.life / b.maxLife;
     const fade = u > 0.65 ? 1 - (u - 0.65) / 0.35 : 1;
-    ctx.globalAlpha = Math.min(1, fade * 1.6);
+    const baseAlpha = Math.min(1, fade * 1.6);
+    
     ctx.save();
     ctx.translate(Math.round((b.x - camX) * Z), Math.round((b.y - camY) * Z));
     ctx.rotate(b.angle);
     const w = b.width * fade;
     const L = b.length;
+    
+    // Glow externo (múltiples capas con lighter)
+    ctx.globalCompositeOperation = 'lighter';
+    for (let layer = 0; layer < 4; layer++) {
+      const layerW = w * (1 + layer * 0.8);
+      const layerAlpha = baseAlpha * (0.15 - layer * 0.03);
+      if (layerAlpha <= 0) continue;
+      ctx.globalAlpha = layerAlpha;
+      const gr = ctx.createLinearGradient(0, -layerW / 2, 0, layerW / 2);
+      const color = b.color || '#7846ff';
+      gr.addColorStop(0, color.replace(')', ',0)').replace('rgb', 'rgba'));
+      gr.addColorStop(0.5, color.replace(')', ',0.8)').replace('rgb', 'rgba'));
+      gr.addColorStop(1, color.replace(')', ',0)').replace('rgb', 'rgba'));
+      ctx.fillStyle = gr;
+      ctx.fillRect(8, -layerW / 2, L, layerW);
+    }
+    
+    // Núcleo brillante
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = baseAlpha;
     const gr = ctx.createLinearGradient(0, -w / 2, 0, w / 2);
     gr.addColorStop(0, 'rgba(120,70,255,0)');
     gr.addColorStop(0.5, '#fff');

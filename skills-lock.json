@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "skills": {
+    "art-bible": {
+      "source": "donchitos/claude-code-game-studios",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/art-bible/SKILL.md",
+      "computedHash": "3bdb9d73931c83b44a461078af6ec6d39e8298764a3ea24a1dd7e26e51aa3b75"
+    },
+    "balance-check": {
+      "source": "donchitos/claude-code-game-studios",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/balance-check/SKILL.md",
+      "computedHash": "986460c3a80defe68350a8124652b528e948276c075b9f61e91511c2778e056d"
+    },
+    "bug-triage": {
+      "source": "donchitos/claude-code-game-studios",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/bug-triage/SKILL.md",
+      "computedHash": "687d5d36db3153ba9ec667496f8b1e30549fe5c0b87effcebc7ee0d8863ebef9"
+    },
+    "code-review": {
+      "source": "donchitos/claude-code-game-studios",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/code-review/SKILL.md",
+      "computedHash": "91d0f74e7d4dc8cd42d25d02093214fb11eaae611d0fd74437293414eff3a5d1"
+    },
+    "design-review": {
+      "source": "donchitos/claude-code-game-studios",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/design-review/SKILL.md",
+      "computedHash": "6af3af43709708ed32abe7bfce8f2ec34101bcf3c09a44266f564b880fed76bb"
+    }
+  }
+}
