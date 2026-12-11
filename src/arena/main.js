@@ -312,15 +312,6 @@ const CL={
   K:{a:'corte',su:.12,ac:.1,rc:.26,d:9,r:100,lg:270,st:.4,pb:140,lau:1},
   A:{a:'air',su:.05,ac:.22,rc:.1,d:7,r:70,st:.4,pb:80,spike:1},
    U:{a:'ultimate',su:.55,ac:.4,rc:.45,hd:5,r:250}},
-  // MONJE DEL BASTÓN: combate cuerpo a cuerpo con bastón, alcance medio-largo, control de zona, contraataques
-  // Estilo: golpes amplios con el bastón, barridos, proyección de energía (ki), teletransportes cortos
-  staff:{n:'MONJE DEL BASTÓN',col:'#34d399',sc:2,spd:130,ult:'ILUMINACIÓN',
-    P:[{a:'attack',su:.07,ac:.08,rc:.18,d:5,r:88,lg:140,st:.27,pb:60},
-       {a:'combo',su:.07,ac:.08,rc:.18,d:5,r:96,lg:140,st:.27,pb:60},
-       {a:'counter',su:.12,ac:.1,rc:.32,d:11,r:110,lg:250,st:.45,pb:180,lau:1}],
-    K:{a:'sweep',su:.13,ac:.12,rc:.28,d:9,r:120,lg:220,st:.4,pb:120,lau:1},
-    A:{a:'air',su:.06,ac:.22,rc:.1,d:7,r:80,st:.4,pb:80,spike:1},
-    U:{a:'ultimate',su:.6,ac:.5,rc:.5,hd:5.2,r:280}}
 };
 // CADENA ETERNA: guardián de las cadenas doradas. Alcance largo y golpes más lentos; sus cadenas ATRAEN al rival (pb negativo = tirón)
 // lash = el especial es una cadena que se estira (sin media luna)
@@ -354,10 +345,7 @@ Object.assign(CL.fan,{w:'ABANICOS DE SEDA',pt:[8,0,28,28],pc:[4,0,34,34],
  S:[{nm:'ABANICO VOLADOR',cd:5,a:'attack',ar:1,spc:1,orb:1,su:.14,ac:.02,rc:.3,d:7,r:640,sp:470,w:30,h:7,st:.3,pb:90},
     {nm:'DANZA ASCENDENTE',cd:7,a:'dance',up:380,vx:50,inv:.24,su:.06,ac:.3,rc:.34,d:10,r:96,st:.4,pb:100,lau:1}],
  T:{nm:'GIRO DE SEDA',a:'dance',su:.12,ac:.05,rc:.42,d:11,r:62,st:.5,pb:270,lau:1}});
-Object.assign(CL.staff,{w:'BASTÓN SAGRADO',pt:[180,70,28,28],pc:[100,30,260,300],
-  S:[{nm:'ONDA DE KI',cd:6,a:'combo',ar:1,spc:1,orb:1,su:.18,ac:.02,rc:.34,d:9,r:640,sp:380,w:36,h:10,st:.36,pb:120},
-     {nm:'TELETRANSPORTE',cd:8,a:'tele',up:350,vx:60,inv:.25,su:.08,ac:.25,rc:.36,d:12,r:90,st:.45,pb:130,lau:1}],
-  T:{nm:'AGARRE DE KI',a:'counter',su:.14,ac:.06,rc:.44,d:13,r:64,st:.55,pb:300,lau:1}});
+
 // POSES Y FRASES DE VICTORIA: seq = [animación, cuadro, duración]; luego se mantiene 'hold'. fx = estilo de partículas
 // q = frases al ganar una ronda · qm = frases al ganar el combate
 Object.assign(CL.sword,{V:{seq:[['attack',0,.1],['attack',4,.1],['attack',6,.14]],hold:['attack',6],fx:'void',
@@ -372,9 +360,7 @@ Object.assign(CL.chain,{V:{seq:[['pose',0,.32],['pose',1,.3]],hold:['pose',2],fx
 Object.assign(CL.fan,{V:{seq:[['dance',0,.1],['dance',1,.1],['dance',2,.1],['dance',3,.14],['tele',2,.1]],hold:['tele',2],fx:'petals',
  q:['¿Eso fue todo? Qué lástima.','La seda corta más profundo.','Baila conmigo... una vez más.','Ni un pétalo fuera de lugar.'],
  qm:['El último baile es mío.','Caíste como un pétalo en otoño.']}});
-Object.assign(CL.staff,{V:{seq:[['attack',0,.1],['counter',0,.1],['tele',0,.16]],hold:['tele',0],fx:'void',
-  q:['El flujo te guía... hacia la derrota.','Tu mente estaba nublada.','El bastón no perdona la arrogancia.','Equilibrio roto.'],
-  qm:['La iluminación llega para todos.','El vacío dobla su rodilla ante el bastón.']}});
+
 function winPose(p,V){let t=p.t,i=0;for(;i<V.seq.length;i++){if(t<V.seq[i][2])return[V.seq[i][0],V.seq[i][1]];t-=V.seq[i][2]}return V.hold}
 function winFx(p,dt){const V=CL[p.cls].V,pal=PAL[p.cls];p.wfx=(p.wfx||0)-dt;if(p.wfx>0)return;p.wfx=V.fx==='void'?.07:.09;const x=p.x+rnd(-22,22),y=FY-p.y-rnd(4,70);
  if(V.fx==='void')floaters(p.x+rnd(-16,16),FY-p.y-2,pal[rnd(1,3)|0],2);
@@ -401,7 +387,7 @@ function tryThrow(p,o){const c=CL[p.cls];if(!c.T)return 0;
  if(Math.abs(o.x-p.x)>c.T.r+4||o.y>0||['ko','down','getup','launch','hurt'].includes(o.st))return 0;
  startSpecial(p,c.T,'T');return 1}
 const SUPH={st:.36,pb:35},SUPL={st:.4,pb:300,lau:1,big:1};
-const PAL={chain:['#ffffff','#fff3a0','#ffd23a','#e09a00','#6a3a00'],sword:['#ffffff','#e6dcff','#b79cff','#7c4df0','#3a1a90'],archer:['#ffffff','#fff6c0','#ffd86b','#ff8a2b','#b8330a'],fan:['#ffffff','#ffd6ec','#ff6fb5','#c81e6a','#5a0a3a'],staff:['#ffffff','#a7f3d0','#34d399','#059669','#022c22']};
+const PAL={chain:['#ffffff','#fff3a0','#ffd23a','#e09a00','#6a3a00'],sword:['#ffffff','#e6dcff','#b79cff','#7c4df0','#3a1a90'],archer:['#ffffff','#fff6c0','#ffd86b','#ff8a2b','#b8330a'],fan:['#ffffff','#ffd6ec','#ff6fb5','#c81e6a','#5a0a3a']};
 const HITP=['#ffffff','#fff3a0','#ffc83d','#ff7a1a','#c8300a'];
 const AT={};
 const loaded=Promise.all(Object.keys(CL).map(k=>new Promise((ok,ko)=>{const im=new Image();
@@ -732,7 +718,7 @@ function drawP(p){const c=CL[p.cls],A=AT[p.cls],fa=A.meta[p.anim]||A.meta.idle,f
   if(Math.abs(p.rot)>.7)g.rotate(-Math.PI/2);       // tumbado: giro exacto de 90° (no gira a medias, como en los 90)
   if((p.st==='getup'||p.st==='rcv')&&((p.t*20|0)&1))g.globalAlpha=.55;
   if(p.hf>0)g.drawImage(silh(p.cls,p.anim,fi,'#ffffff'),-f.ax*s,-f.ay*s,f.w*s,f.h*s);
-  else{const ol=silh(p.cls,p.anim,fi,p.cls==='sword'?'#6a4bd8':p.cls==='fan'?'#2a0a22':p.cls==='chain'?'#a07800':p.cls==='staff'?'#0a2a1a':'#0d0720');
+  else{const ol=silh(p.cls,p.anim,fi,p.cls==='sword'?'#6a4bd8':p.cls==='fan'?'#2a0a22':p.cls==='chain'?'#a07800':'#0d0720');
    for(const[dx,dy]of[[-2,0],[2,0],[0,-2],[0,2]])g.drawImage(ol,-f.ax*s+dx,-f.ay*s+dy,f.w*s,f.h*s);
    g.drawImage(A.img,f.x,f.y,f.w,f.h,-f.ax*s,-f.ay*s,f.w*s,f.h*s)}
   g.restore();
