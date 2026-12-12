@@ -19,6 +19,8 @@ export function gbreak(o, dir, own) {
   o.spn = 'GUARD BREAK'; o.spT = 1.3; o.spc = '#ff6a6a';
   const hy = FY - o.y - 46;
   fxe('hit', o.x, hy, 3, 0, -dir); fxe('ring', o.x, FY + 2, 120, own.cls);
+  // Guard break: efecto parry intenso + daño
+  fxe('parrySpark', o.x - dir * 16, hy, 2, 0, -dir);
   spark(o.x, hy, '#7fc8ff', 14); spark(o.x, hy, '#ffffff', 8);
   setHs(Math.max(hs, .16)); setShake(Math.max(shake, 8)); setFlash(Math.max(flash, .35));
   beep(700, 60, .3, 'sawtooth', .1); noise(.3, .12, 3500);
@@ -48,8 +50,10 @@ export function hurt(o, ax, own, m, type) {
     o.gd -= m.d * (m.lau ? 2.4 : sup ? 2 : 1.7); o.gdT = 1.1;
     if (o.gd <= 0) { gbreak(o, dir, own); return 1; }
     o.vx = dir * (o.y > 0 ? (sup ? 110 : 55) : (sup ? 160 : 90));
-    fxe('blk', o.x - dir * 16, hy, 1, 0, -dir); spark(o.x - dir * 14, hy, '#7fc8ff', 5);
-    beep(520, 300, .06, 'square', .05); noise(.06, .05, 2500); setHs(Math.max(hs, .05)); setShake(Math.max(shake, 1.5));
+    // Parry: chispas metálicas doradas/blancas en lugar del efecto 'blk' antiguo
+    fxe('parrySpark', o.x - dir * 16, hy, 1.5, 0, -dir);
+    spark(o.x - dir * 14, hy, '#fff3a0', 6); spark(o.x - dir * 14, hy, '#ffffff', 4);
+    beep(620, 800, .05, 'square', .04); noise(.05, .04, 3000); setHs(Math.max(hs, .05)); setShake(Math.max(shake, 2));
     return 2;
   }
 
@@ -68,11 +72,22 @@ export function hurt(o, ax, own, m, type) {
   }
 
   const sz = sup ? (m.big ? 3 : 1) : big ? 2 : 1;
+  const isHeavy = m.lau || m.big || m.d >= 9; // cortes fuertes / lanzadores
 
   if (sup || m.big) triggerStageReaction({ type: sup ? 'ultimate' : 'impact', x: hx, y: hy, color: PAL[own.cls][2], intensity: sup ? 2.2 : 1.5 });
 
-  fxe('hit', hx, hy, sz, 0, -dir); spark(hx, hy, sup ? PAL[own.cls][2] : '#ffe9a0', sup ? 8 : 6 + sz * 3);
+  // Efecto de daño: destello blanco-carmesí de 2 frames (estilo Blasphemous)
+  fxe('damageFlash', hx, hy, sz, 0, -dir);
+  // Efecto hit original (chispa en estrella)
+  fxe('hit', hx, hy, sz, 0, -dir);
+  spark(hx, hy, sup ? PAL[own.cls][2] : '#ffe9a0', sup ? 8 : 6 + sz * 3);
   addImpactFlash(hx, hy, dir, sz, own.cls);
+
+  // Salpicaduras oscuras/carmesí con gravedad en cortes fuertes
+  if (isHeavy && !sup) {
+    fxe('goreSplash', hx, hy, sz, own.cls, -dir);
+  }
+
   beep(sup ? 120 : 170 - sz * 20, 45, .1, 'square', .07); noise(.08 + sz * .03, .08 + sz * .03, 2200);
 
   setHs(Math.max(hs, m.big ? .2 : sup ? .035 : big ? .11 : .07)); setShake(Math.max(shake, sup ? (m.big ? 10 : 3) : big ? 6 : 3));

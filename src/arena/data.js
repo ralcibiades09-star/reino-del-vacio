@@ -152,7 +152,7 @@ export const HITP = ['#ffffff', '#fff3a0', '#ffc83d', '#ff7a1a', '#c8300a'];
 export const QCF = [['D'], ['F']];
 export const DPM = [['F'], ['D'], ['DF']];
 
-export const FD = { lash: .3, beam: .6, slash: .2, hit: .34, blk: .28, dust: .32, boom: .75, ring: .55, twist: .8 };
+export const FD = { lash: .3, beam: .6, slash: .2, hit: .34, blk: .28, dust: .32, boom: .75, ring: .55, twist: .8, damageFlash: .15, parrySpark: .22, goreSplash: .6 };
 
 export const STAGE_REACT = {
   slash: ['attack', 1.1, 0],

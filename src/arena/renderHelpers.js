@@ -33,19 +33,25 @@ export function drawP(p) {
   const idle = p.st === 'idle' || p.st === 'getup';
   if (idle) { p.breathT = (p.breathT || 0) + fl; }
   else { p.breathT = 0; }
-  const br = Math.sin(p.breathT * 4) * 0.015;          // respiración ±1.5% escala
-  const brY = Math.sin(p.breathT * 4) * 0.8;            // desplazamiento vertical respiración
+  const br = Math.sin(p.breathT * 4) * 0.01;           // respiración ±1% escala (más sutil, pesado)
+  const brY = Math.sin(p.breathT * 4) * 0.5;           // desplazamiento vertical respiración
 
   // Lean / inclinación al moverse (±15° máximo)
   const lean = Math.max(-0.26, Math.min(0.26, p.vs / 900)) * (p.st === 'idle' || p.st === 'run' || p.st === 'walk' ? 1 : 0.4);
 
-  // Squash & stretch: base desde movement.js (salto, ataque) + landing (landT)
+  // Squash & stretch: rango firme y pesado 0.85–1.15 (estilo Blasphemous, sin rebote caricaturesco)
   let sy = p.sy || 1, sx = p.sx || 1;
+  // Clamp base squash/stretch al rango gótico
+  sy = Math.max(0.85, Math.min(1.15, sy));
+  sx = Math.max(0.85, Math.min(1.15, sx));
   const landing = p.landT > 0;
   if (landing) {
     const k = Math.min(1, p.landT / 0.14);
-    sy = (0.62 + 0.38 * k) * sy;   // de 0.62 a 1, combinado con base
-    sx = (1.42 - 0.42 * k) * sx;   // de 1.42 a 1, combinado con base
+    sy = (0.78 + 0.22 * k) * sy;   // de 0.78 a 1, aterrizaje pesado
+    sx = (1.25 - 0.25 * k) * sx;   // de 1.25 a 1, expansive horizontal contenida
+    // Re-clamp tras landing
+    sy = Math.max(0.85, Math.min(1.15, sy));
+    sx = Math.max(0.85, Math.min(1.15, sx));
     p.landT = Math.max(0, p.landT - (fl || 0.016));
   }
 
@@ -56,6 +62,11 @@ export function drawP(p) {
   const shadowHeight = Math.round(f.h * s * 0.15 * shadowScale);
   g.save(); g.globalAlpha = shadowAlpha; g.fillStyle = '#000000'; g.beginPath(); g.ellipse(Math.round(p.x / 2) * 2 + jx, FY + 2 + jy, shadowWidth, shadowHeight, 0, 0, Math.PI * 2); g.fill(); g.restore();
 
+  // Tinte ambiental oscuro sutil para integrar al personaje con el fondo del Vacío
+  const voidTint = g.createLinearGradient(0, -f.h * s, 0, f.h * s);
+  voidTint.addColorStop(0, 'rgba(10,5,21,0)');
+  voidTint.addColorStop(1, 'rgba(10,5,21,0.22)');
+
   g.save();
   g.imageSmoothingEnabled = false;
   g.translate(Math.round(p.x / 2) * 2 + jx, Math.round((FY - p.y + brY) / 2) * 2 + jy);
@@ -63,12 +74,36 @@ export function drawP(p) {
   if (lean) g.rotate(lean);
   if (Math.abs(p.rot) > .7) g.rotate(-Math.PI / 2);
   if ((p.st === 'getup' || p.st === 'rcv') && ((p.t * 20 | 0) & 1)) g.globalAlpha = .55;
+
+  // Rim light cálido/carmesí al cargar ataques especiales (fase startup 'su')
+  const isChargingSpecial = p.atk && p.atk.type === 'U' && p.atk.t < p.atk.m.su;
+  if (isChargingSpecial) {
+    // Dibujar borde de luz alrededor del sprite (silhouette offset)
+    const rimCol = '#d4141e';
+    const rimW = 2 * PX;
+    g.save();
+    g.globalAlpha = 0.7 + 0.3 * Math.sin(p.atk.t * 40); // pulso
+    g.strokeStyle = rimCol;
+    g.lineWidth = rimW;
+    // Aproximación: rectángulo alrededor del hitbox visual
+    const hw = f.w * s * 0.5, hh = f.h * s * 0.5;
+    g.strokeRect(-hw - 2, -hh - 2, hw * 2 + 4, hh * 2 + 4);
+    g.restore();
+  }
+
   if (p.hf > 0) g.drawImage(silh(p.cls, p.anim, fi, '#ffffff'), -f.ax * s, -f.ay * s, f.w * s, f.h * s);
   else {
     const ol = silh(p.cls, p.anim, fi, p.cls === 'sword' ? '#6a4bd8' : p.cls === 'fan' ? '#2a0a22' : p.cls === 'chain' ? '#a07800' : '#0d0720');
     for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) g.drawImage(ol, -f.ax * s + dx, -f.ay * s + dy, f.w * s, f.h * s);
     g.drawImage(A.img, f.x, f.y, f.w, f.h, -f.ax * s, -f.ay * s, f.w * s, f.h * s);
   }
+
+  // Aplicar tinte ambiental sobre el personaje ya dibujado
+  g.globalAlpha = 0.18;
+  g.fillStyle = voidTint;
+  g.fillRect(-f.ax * s, -f.ay * s, f.w * s, f.h * s);
+  g.globalAlpha = 1;
+
   g.restore();
 
   if (p.st === 'block' || p.st === 'ablock') { g.save(); g.globalAlpha = .45; g.fillStyle = '#7fc8ff'; g.strokeStyle = '#fff'; g.beginPath(); g.ellipse(p.x + p.face * 26, FY - p.y - 40, 10, 34, 0, 0, 6.3); g.fill(); g.stroke(); g.restore(); }

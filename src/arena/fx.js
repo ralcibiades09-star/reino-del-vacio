@@ -41,6 +41,11 @@ export const SP = [];
 export const GH = [];
 export const IFL = [];  // Impact Flash effects
 
+// Paletas góticas para nuevos efectos
+const GOREP = ['#ffffff', '#ff5a5a', '#c81e1e', '#8a0a12', '#4a050a'];      // daño: blanco → carmesí → oscuro
+const BLOODP = ['#4a2230', '#8a0a12', '#c8300a', '#5a0a1a', '#2a0508'];     // salpicaduras sangre oscura/carmesí
+const SPARKP = ['#fff3a0', '#ffffff', '#ffd23a', '#e09a00', '#8a6a00'];     // chispas metálicas doradas/blancas
+
 const hr = (s, i) => { const v = Math.sin(s * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v); };
 
 function disc(x, y, r, c, dith, hole) {
@@ -83,6 +88,75 @@ export function drawFX(f) {
       for (let i = 0; i < n; i++) { const a = i / n * 6.283 + hr(sd, i) * .5, L = rr * (.65 + .7 * hr(sd, i + 9)), r0 = L * u * .6; for (let r = r0; r <= L; r += PX) dot(x + Math.cos(a) * r, y + Math.sin(a) * r, c); }
       if (u < .32) disc(x, y, (5 + 3 * s) * (1 - u * 2.6), '#fff');
       if (s >= 2 && u < .6) { for (let r = 0; r < 22 * s * (1 - u); r += PX) { dot(x + f.d * r, y, c); dot(x + f.d * r, y + PX, c); } }
+      break; }
+    case 'damageFlash': { // destello blanco-carmesí de 2 frames al recibir daño (estilo Blasphemous)
+      // Frame 0-1: destello central blanco puro
+      if (u < 0.06) {
+        disc(x, y, (10 + 8 * s) * (1 - u * 16), '#ffffff');
+      }
+      // Frame 1-2: anillo carmesí expandiéndose
+      if (u < 0.12) {
+        const r = (6 + 10 * s) * (1 - (u - 0.06) * 16);
+        for (let a = 0; a < 6.283; a += 0.25) {
+          dot(x + Math.cos(a) * r, y + Math.sin(a) * r, u < 0.08 ? '#ff5a5a' : '#c81e1e');
+        }
+      }
+      // Partículas carmesí que se expanden y caen con gravedad ligera
+      if (u < 0.2) {
+        for (let i = 0; i < 4 + s * 2; i++) {
+          const a = hr(sd, i) * 6.283;
+          const L = (8 + 12 * s) * (1 - u * 5);
+          for (let r = 0; r < L; r += PX) {
+            dot(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.6, i % 2 ? '#c81e1e' : '#8a0a12');
+          }
+        }
+      }
+      break; }
+    case 'parrySpark': { // chispas metálicas doradas/blancas al bloquear (parry)
+      const d = f.d || 1;
+      // Destello central blanco intenso (1-2 frames)
+      if (u < 0.08) {
+        disc(x, y, (6 + 6 * s) * (1 - u * 12), '#ffffff');
+      }
+      // Chispas doradas/blancas en estrella con gravedad baja
+      for (let i = 0; i < 6 + s * 2; i++) {
+        const a = (i / (6 + s * 2)) * 6.283 + hr(sd, i) * 0.3;
+        const L = (10 + 14 * s) * (1 - u * 1.5);
+        for (let r = 0; r < L; r += PX) {
+          const c = (r < L * 0.4) ? '#fff3a0' : (r < L * 0.7 ? '#ffffff' : '#ffd23a');
+          dot(x + Math.cos(a) * r * d, y + Math.sin(a) * r * 0.7, c);
+        }
+      }
+      // Anillo de luz dorada expandiéndose
+      if (u < 0.3) {
+        const r = (8 + 8 * s) * u * 3;
+        for (let a = 0; a < 6.283; a += 0.3) {
+          dot(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.5, u < 0.15 ? '#fff3a0' : '#e09a00');
+        }
+      }
+      break; }
+    case 'goreSplash': { // salpicaduras oscuras/carmesí con gravedad en cortes fuertes
+      const d = f.d || 1;
+      const n = 5 + s * 3;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 3.14 + d * 1.57 + hr(sd, i) * 0.6; // abanico en dirección del corte
+        const L = (12 + 20 * s) * (1 - u * 0.8);
+        const gravity = (f.g || 500) * u * 0.5; // gravedad progresiva
+        for (let r = 0; r < L; r += PX) {
+          const yy = y + Math.sin(a) * r * 0.8 + gravity * r * 0.01;
+          const c = r < L * 0.3 ? '#4a2230' : r < L * 0.6 ? '#8a0a12' : '#c8300a';
+          dot(x + Math.cos(a) * r * d, yy, c);
+        }
+      }
+      // Gotas que caen al suelo (persistentes por más tiempo)
+      if (u > 0.5) {
+        for (let i = 0; i < 3; i++) {
+          const dx = d * (8 + i * 6 + hr(sd, i + 9) * 10);
+          const dropY = y + (u - 0.5) * 200;
+          dot(x + dx, dropY, '#4a2230');
+          dot(x + dx + PX, dropY, '#8a0a12');
+        }
+      }
       break; }
     case 'beam': { // lluvia de flechas (súper arquera)
       const d = f.d || 1, pal = PAL[f.c] || HITP, L = s * Math.min(1, u * 5), fade = u > .65 ? 1 - (u - .65) / .35 : 1, th = (9 + 3 * Math.sin(u * 40)) * fade;
