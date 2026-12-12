@@ -39,9 +39,24 @@ function resolveFile(rel) {
   }
   return null;
 }
+// Rutas explícitas para las páginas principales (con y sin .html)
+const ROUTE_MAP = {
+  '/': 'index.html',
+  '/index.html': 'index.html',
+  '/pelea': 'pelea.html',
+  '/pelea.html': 'pelea.html',
+  '/rpg': 'rpg.html',
+  '/rpg.html': 'rpg.html',
+};
+
 const server = http.createServer((req, res) => {
   let url = decodeURIComponent((req.url || '/').split('?')[0]);
   if (url === '/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('OK'); }
+
+  // Mapear rutas explícitas
+  const mapped = ROUTE_MAP[url];
+  if (mapped) url = '/' + mapped;
+
   if (url === '/') url = '/index.html';
   const rel = path.normalize(url).replace(/^([/\\])+/, '');
   if (PRIVATE.has(rel)) { res.writeHead(404); return res.end('404'); }
