@@ -29,14 +29,38 @@ export function drawP(p) {
   let jx = 0, jy = 0; if (hs > 0 && (p.st === 'hurt' || p.st === 'launch')) { jx = (rnd(-1, 1) | 0) * 2; jy = (rnd(-1, 1) | 0) * 2; }
   const dxm = p.lx == null ? 0 : (p.x - p.lx) * 60; p.vs = (p.vs || 0) + (dxm - (p.vs || 0)) * .3; p.lx = p.x;
 
-  // Sombra suave
-  const shadowAlpha = p.y > 0 ? Math.max(0.1, 0.35 - p.y * 0.0008) : 0.35;
-  const shadowScale = p.y > 0 ? Math.max(0.5, 1 - p.y * 0.001) : 1;
-  const shadowWidth = Math.round(f.w * s * 0.6 * shadowScale);
+  // Procedural breathing / idle sway
+  const idle = p.st === 'idle' || p.st === 'getup';
+  if (idle) { p.breathT = (p.breathT || 0) + fl; }
+  else { p.breathT = 0; }
+  const br = Math.sin(p.breathT * 4) * 0.015;          // respiración ±1.5% escala
+  const brY = Math.sin(p.breathT * 4) * 0.8;            // desplazamiento vertical respiración
+
+  // Lean / inclinación al moverse (±15° máximo)
+  const lean = Math.max(-0.26, Math.min(0.26, p.vs / 900)) * (p.st === 'idle' || p.st === 'run' || p.st === 'walk' ? 1 : 0.4);
+
+  // Squash & stretch: base desde movement.js (salto, ataque) + landing (landT)
+  let sy = p.sy || 1, sx = p.sx || 1;
+  const landing = p.landT > 0;
+  if (landing) {
+    const k = Math.min(1, p.landT / 0.14);
+    sy = (0.62 + 0.38 * k) * sy;   // de 0.62 a 1, combinado con base
+    sx = (1.42 - 0.42 * k) * sx;   // de 1.42 a 1, combinado con base
+    p.landT = Math.max(0, p.landT - (fl || 0.016));
+  }
+
+  // Sombra suave dinámica según altura
+  const shadowAlpha = p.y > 0 ? Math.max(0.08, 0.35 - p.y * 0.0012) : 0.35;
+  const shadowScale = p.y > 0 ? Math.max(0.25, 1 - p.y * 0.001) : 1;
+  const shadowWidth = Math.round(f.w * s * 0.6 * shadowScale * sx);
   const shadowHeight = Math.round(f.h * s * 0.15 * shadowScale);
   g.save(); g.globalAlpha = shadowAlpha; g.fillStyle = '#000000'; g.beginPath(); g.ellipse(Math.round(p.x / 2) * 2 + jx, FY + 2 + jy, shadowWidth, shadowHeight, 0, 0, Math.PI * 2); g.fill(); g.restore();
 
-  g.save(); g.translate(Math.round(p.x / 2) * 2 + jx, Math.round((FY - p.y) / 2) * 2 + jy); g.scale(p.face, 1);
+  g.save();
+  g.imageSmoothingEnabled = false;
+  g.translate(Math.round(p.x / 2) * 2 + jx, Math.round((FY - p.y + brY) / 2) * 2 + jy);
+  g.scale(p.face * sx * (1 + br), sy * (1 + br));
+  if (lean) g.rotate(lean);
   if (Math.abs(p.rot) > .7) g.rotate(-Math.PI / 2);
   if ((p.st === 'getup' || p.st === 'rcv') && ((p.t * 20 | 0) & 1)) g.globalAlpha = .55;
   if (p.hf > 0) g.drawImage(silh(p.cls, p.anim, fi, '#ffffff'), -f.ax * s, -f.ay * s, f.w * s, f.h * s);

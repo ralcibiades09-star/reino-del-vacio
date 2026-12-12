@@ -2,7 +2,7 @@
 import { W, FY, clamp, rnd } from '../constants.js';
 import { PAL, HITP, SUPH, SUPL } from '../data.js';
 import { triggerStageReaction } from '../stage.js';
-import { fxe, spark, noise, beep } from '../fx.js';
+import { fxe, spark, noise, beep, addImpactFlash } from '../fx.js';
 import { w, hs, shake, flash, setHs, setShake, setFlash, setTs, setTsT } from '../state.js';
 
 // ---- Hitbox check ----
@@ -72,6 +72,7 @@ export function hurt(o, ax, own, m, type) {
   if (sup || m.big) triggerStageReaction({ type: sup ? 'ultimate' : 'impact', x: hx, y: hy, color: PAL[own.cls][2], intensity: sup ? 2.2 : 1.5 });
 
   fxe('hit', hx, hy, sz, 0, -dir); spark(hx, hy, sup ? PAL[own.cls][2] : '#ffe9a0', sup ? 8 : 6 + sz * 3);
+  addImpactFlash(hx, hy, dir, sz, own.cls);
   beep(sup ? 120 : 170 - sz * 20, 45, .1, 'square', .07); noise(.08 + sz * .03, .08 + sz * .03, 2200);
 
   setHs(Math.max(hs, m.big ? .2 : sup ? .035 : big ? .11 : .07)); setShake(Math.max(shake, sup ? (m.big ? 10 : 3) : big ? 6 : 3));

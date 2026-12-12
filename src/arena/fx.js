@@ -39,6 +39,7 @@ export function noise(d, v, fq) {
 export const FX = [];
 export const SP = [];
 export const GH = [];
+export const IFL = [];  // Impact Flash effects
 
 const hr = (s, i) => { const v = Math.sin(s * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v); };
 
@@ -114,11 +115,34 @@ export function drawFX(f) {
     case 'twist': { // tornado de fuego en espiral
       const pal = PAL[f.c] || HITP, H = s, grow = Math.min(1, u * 3.2), fade = u > .7 ? 1 - (u - .7) / .3 : 1;
       for (let r = 0; r < H * grow; r += PX) { const q = r / H, wd = (8 + q * 26) * fade; for (let b = 0; b < 3; b++) { const ph = q * 9 - f.t * 22 + b * 2.09, cx = x + Math.sin(ph) * wd, dp = Math.cos(ph), bw = (6 + 8 * q) * (.6 + .4 * dp) * fade; if (q > .82 && ((r / PX + b) & 1)) continue; g.fillStyle = pal[dp > .35 ? 1 : dp > -.3 ? 2 : 3]; g.fillRect(Math.round((cx - bw / 2) / PX) * PX, Math.round((y - r) / PX) * PX, Math.max(PX, Math.round(bw / PX) * PX), PX); } } break; }
+    case 'impactFlash': { // destello direccional al recibir golpe
+      const d = f.d || 1, pal = f.c && PAL[f.c] ? PAL[f.c] : HITP;
+      if (u < 0.4) {
+        // Flash central blanco
+        disc(x, y, (8 + 12 * s) * (1 - u * 2.5), '#fff');
+        // Partículas en dirección del golpe
+        for (let i = 0; i < 4 + s * 2; i++) {
+          const a = d * 1.57 + hr(sd, i) * 0.8; // ~90° ± 45° en dirección del golpe
+          const L = (12 + 20 * s) * (1 - u * 1.5);
+          for (let r = 0; r < L; r += PX) {
+            dot(x + Math.cos(a) * r, y + Math.sin(a) * r, i % 2 ? pal[1] : '#fff');
+          }
+        }
+      }
+      // Onda de choque
+      if (u < 0.5) {
+        const r = (10 + 15 * s) * u * 2;
+        for (let a = -1.3; a <= 1.3; a += 0.15) {
+          dot(x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 1.4, pal[u < 0.2 ? 1 : 2]);
+        }
+      }
+      break; }
   }
 }
 
 export function fxUpd(dt) {
   for (let i = FX.length - 1; i >= 0; i--) { const f = FX[i]; f.t += dt; if (f.t >= FD[f.k]) FX.splice(i, 1); }
+  for (let i = IFL.length - 1; i >= 0; i--) { const f = IFL[i]; f.t += dt; if (f.t >= 0.22) IFL.splice(i, 1); }
   for (let i = SP.length - 1; i >= 0; i--) { const s = SP[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += (s.g || 500) * dt; s.l -= dt; if (s.y > FY + 4) { s.y = FY + 4; s.vy = 0; s.vx *= .5; } if (s.l <= 0) SP.splice(i, 1); }
   for (let i = GH.length - 1; i >= 0; i--) { GH[i].t += dt; if (GH[i].t > .24) GH.splice(i, 1); }
   setShake(Math.max(0, shake - 34 * dt));
@@ -138,10 +162,15 @@ export function silh(cls, anim, fi, col) {
   return c;
 }
 
+// Impact Flash: destello direccional al recibir golpe
+export function addImpactFlash(x, y, dir, s, col) {
+  IFL.push({ k: 'impactFlash', x, y, d: dir, s: s || 1, c: col, t: 0 });
+}
+
 export function ghostTick(p, dt) {
-  const on = p.st === 'dash' || p.st === 'bdash' || (p.st === 'atk' && p.atk && p.atk.type === 'U' && p.atk.t > .08);
+  const on = p.st === 'dash' || p.st === 'bdash' || (p.st === 'atk' && p.atk && p.atk.type === 'U' && p.atk.t > .08) || (p.st === 'atk' && p.atk && (p.atk.type === 'P' || p.atk.type === 'K') && p.atk.t < .12);
   if (!on) { p.gt = 0; return; }
-  p.gt -= dt; if (p.gt <= 0) { p.gt = .05; const fa = AT[p.cls].meta[p.anim]; GH.push({ x: p.x, y: p.y, face: p.face, cls: p.cls, anim: p.anim, fi: p.fi % fa.length, sx: p.sx, sy: p.sy, t: 0 }); }
+  p.gt -= dt; if (p.gt <= 0) { p.gt = .04; const fa = AT[p.cls].meta[p.anim]; GH.push({ x: p.x, y: p.y, face: p.face, cls: p.cls, anim: p.anim, fi: p.fi % fa.length, sx: p.sx, sy: p.sy, t: 0 }); }
 }
 
 // ---- Partículas de victoria ----

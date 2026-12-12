@@ -4,7 +4,7 @@ import { CL, PAL } from './data.js';
 import { audio, MUSIC, SFX } from '../shared/audio.js';
 import { makeControls } from '../../controls.js';
 import { stageAuto, stageIdx, stageRoundBump, setStage } from './stage.js';
-import { fxe, beep, spark, FX, SP, GH } from './fx.js';
+import { fxe, beep, spark, FX, SP, GH, IFL } from './fx.js';
 import { aiIn } from './ai.js';
 import { netLeave, lbReady, lbPick, netAgain } from './online.js';
 
@@ -35,7 +35,7 @@ export const EK = {};
 export const KM = [{}, {}];
 
 // Partículas / efectos / post-imágenes viven en fx.js; se re-exportan aquí por comodidad.
-export { FX, SP, GH };
+export { FX, SP, GH, IFL };
 
 // ---- Setters (los imports de ESM son de solo lectura) ----
 export function setCpu(v) { cpu = v; }
@@ -117,7 +117,11 @@ export function rst(p, i) {
     anim: 'idle', fi: 0, atk: null, aired: 0, bounced: 0,
     sx: 1, sy: 1, rot: 0, hf: 0, inv: 0, tcd: 0, wfx: 0, scd: [0, 0],
     sqT: 0, cmb: 0, cmbT: 0, js: 0, stun: .3, gt: 0, wt: 0,
-    dq: 0, dqT: 0, bf: {}, pv: {}, tp: {}
+    dq: 0, dqT: 0, bf: {}, pv: {}, tp: {},
+    // Procedural animation fields (client-side only, not synced)
+    landT: 0,       // landing squash timer
+    lastY: 0,       // previous frame Y for landing detection
+    breathT: 0,     // breathing phase accumulator
   });
 }
 

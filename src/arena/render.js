@@ -3,7 +3,7 @@ import { W, H, FY, PX, g, clamp, rnd, TOUCH } from './constants.js';
 import { CL, PAL } from './data.js';
 import { drawStageOverlay, drawAmbient, drawStageTitle } from './stage.js';
 import { cam } from './camera.js';
-import { pl, PR, FX, GH, SP, w, shake, flash, net } from './state.js';
+import { pl, PR, FX, GH, SP, IFL, w, shake, flash, net } from './state.js';
 import { T, TXB, quoteOf, drawP, drawGH, drawPR, drawFX, portrait, hud, drawSup, drawBanner, drawQuote, drawFill } from './renderHelpers.js';
 
 // ---- Draw loop principal ----
@@ -30,7 +30,7 @@ export function draw() {
   const o = pl.slice().sort((a, b) => (a.st === 'ko' ? -1 : 0) - (b.st === 'ko' ? -1 : 0) || (a.st === 'atk') - (b.st === 'atk'));
   o.forEach(drawP);
 
-  PR.forEach(drawPR); FX.forEach(drawFX);
+  PR.forEach(drawPR); FX.forEach(drawFX); IFL.forEach(drawFX);
 
   pl.forEach(p => {
     if (p.spT > 0 && p.spn) {

@@ -10,6 +10,10 @@ import { w, shake, flash, setShake, setFlash } from '../state.js';
 // ---- Aterrizaje ----
 export function land(p) {
   const vy = p.vy; p.y = 0; p.vy = 0; p.aired = 0;
+  // Activar squash de aterrizaje (solo para estados aéreos normales, no ko)
+  if ((p.st === 'launch' || p.st === 'jump' || p.st === 'ablock' || p.st === 'atk' || p.st === 'bdash' || p.st === 'rcv') && !p.bounced) {
+    p.landT = 0.14;  // 140ms de aterrizaje
+  }
   if (p.st === 'launch') {
     if (!p.bounced && vy < -190) { p.bounced = 1; p.vy = -vy * .26; p.y = .1; p.vx *= .6; fxe('dust', p.x, FY, 2); setShake(Math.max(shake, 5)); noise(.2, .1, 700); beep(120, 40, .15, 'square', .07); }
     else if (p.hp > 0 && TECHK.some(a => p.bf[a] > 0)) { p.st = 'getup'; p.t = 0; p.inv = .5; p.vx *= .3; p.bounced = 0; p.tcd = .8; techFx(p, 0); }
