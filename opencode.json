@@ -1,0 +1,25 @@
+{
+  "$schema": "https://opencode.ai",
+  "provider": {
+    "omniroute": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "OmniRoute Gratis",
+      "options": {
+        "baseURL": "http://localhost:20128/v1",
+        "apiKey": "sk-d2581ae9342cf95b-882fbb-cd5e8544"
+      },
+      "models": {
+        "ruix": {
+          "name": "Combo Ruix (Rotación Gratis)"
+        }
+      }
+    }
+  },
+  "mcp": {
+    "playwright": {
+      "type": "local",
+      "command": ["npx", "-y", "@playwright/mcp@latest", "--isolated"],
+      "enabled": true
+    }
+  }
+}
