@@ -5,20 +5,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#000;color:#e8e0ff;font:10px 'Press Start 2P',monospace;overflow:hidden;user-select:none}
-canvas#c{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;image-rendering:pixelated;background:transparent;touch-action:none}
+canvas#c{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;image-rendering:pixelated;background:transparent;touch-action:none;z-index:1}
 /* Fondo animado real (GIF) detrás del canvas transparente. */
 #stage-bg{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;object-fit:cover;object-position:center;
- image-rendering:pixelated;pointer-events:none;z-index:0;transform-origin:50% 50%;will-change:transform;
+ image-rendering:pixelated;pointer-events:none;z-index:-1;transform-origin:50% 50%;will-change:transform;
  opacity:0;transition:opacity .45s ease;background:#07050d}
 #stage-bg.on{opacity:1}
-#tc{position:fixed;inset:0;pointer-events:none;z-index:5}
+#tc{position:fixed;inset:0;pointer-events:none;z-index:40}
 #tc .b{--o:1;position:absolute;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;border-radius:50%;
  border:3px solid #ffffffaa;color:#fff;text-shadow:1px 1px 0 #000;text-align:center;line-height:1.3;-webkit-tap-highlight-color:transparent;
  box-shadow:0 4px 0 #0007,inset 0 0 12px #fff4;opacity:var(--op,.82);font-size:8px;transition:transform .05s}
 #tc .b.on{opacity:1;transform:scale(.92);filter:brightness(1.35)}
 #joy{position:absolute;pointer-events:auto;touch-action:none;width:132px;height:132px;border-radius:50%;background:radial-gradient(#b79cff33,#b79cff1a);border:3px solid #ffffff77;box-shadow:inset 0 0 18px #0008}
 #joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9ddff,#8c6cf0);border:3px solid #fff;box-shadow:0 4px 0 #0008;pointer-events:none}
-#ub{position:fixed;z-index:6;display:flex;gap:8px;bottom:8px;right:8px}
+#ub{position:fixed;z-index:50;display:flex;gap:8px;bottom:8px;right:8px}
 #ub button{padding:8px 10px;font-size:12px;opacity:.55;box-shadow:0 3px 0 #5b3fb0;border-width:2px}
 #ub button:hover{opacity:1}
 body.touch #ub{right:50%;transform:translateX(50%);bottom:6px}

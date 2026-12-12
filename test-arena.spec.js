@@ -1,7 +1,5 @@
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = 'http://localhost:5173';
-
 test('Menú principal carga sin errores', async ({ page }) => {
   const errors = [];
   page.on('console', msg => {
@@ -9,7 +7,7 @@ test('Menú principal carga sin errores', async ({ page }) => {
   });
   page.on('pageerror', err => errors.push(err.message));
 
-  await page.goto(BASE_URL, { waitUntil: 'networkidle', timeout: 15000 });
+  await page.goto('/', { waitUntil: 'networkidle', timeout: 15000 });
   await expect(page.locator('h1')).toBeVisible({ timeout: 5000 });
 
   const criticalErrors = errors.filter(
@@ -25,7 +23,7 @@ test('Arena de pelea carga y 4 personajes están disponibles en cada columna', a
   });
   page.on('pageerror', err => errors.push(err.message));
 
-  await page.goto(`${BASE_URL}/pelea.html`, { waitUntil: 'networkidle', timeout: 15000 });
+  await page.goto('/pelea.html', { waitUntil: 'networkidle', timeout: 15000 });
 
   const canvas = page.locator('canvas#c');
   await expect(canvas).toBeVisible({ timeout: 10000 });
@@ -62,7 +60,7 @@ test('Selección de personaje y inicio de partida local', async ({ page }) => {
   });
   page.on('pageerror', err => errors.push(err.message));
 
-  await page.goto(`${BASE_URL}/pelea.html`, { waitUntil: 'networkidle', timeout: 15000 });
+  await page.goto('/pelea.html', { waitUntil: 'networkidle', timeout: 15000 });
 
   await page.waitForSelector('#cols .card', { timeout: 5000 });
 
@@ -96,7 +94,7 @@ test('Verificar carga de assets de los 4 personajes', async ({ page }) => {
     }
   });
 
-  await page.goto(`${BASE_URL}/pelea.html`, { waitUntil: 'networkidle', timeout: 15000 });
+  await page.goto('/pelea.html', { waitUntil: 'networkidle', timeout: 15000 });
   await page.waitForTimeout(2000);
 
   const pxFailures = failedRequests.filter(u => u.includes('_px'));
