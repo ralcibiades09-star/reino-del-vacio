@@ -83,19 +83,19 @@ export const CONFIG = {
 
   // Colores por clase
   CLASS_COLORS: {
-    sword: { primary: '#a78bfa', secondary: '#7c4df0', accent: '#d9c8ff', name: 'ESPADACHÍN' },
-    archer: { primary: '#ffd86b', secondary: '#e8b842', accent: '#fff6c0', name: 'ARQUERA' },
-    fan: { primary: '#ff6fb5', secondary: '#c81e6a', accent: '#ffd6ec', name: 'ABANICO' },
-    chain: { primary: '#ffc83d', secondary: '#e09a00', accent: '#fff3a0', name: 'CADENA' },
+    sword: { primary: '#d4141e', secondary: '#8b0a12', accent: '#ffebe8', name: 'SAMURÁI DEL VACÍO' },
+    archer: { primary: '#c8330a', secondary: '#8b0a12', accent: '#ffe8d0', name: 'ARQUERA PENITENTE' },
+    fan: { primary: '#c81e6a', secondary: '#8b0a12', accent: '#ffe8f0', name: 'DANZANTE DE SEDAS' },
+    chain: { primary: '#e09a00', secondary: '#8b5a00', accent: '#fff3a0', name: 'FLAGELANTE DE CADENAS' },
     staff: { primary: '#34d399', secondary: '#10b981', accent: '#a7f3d0', name: 'MONJE' },
   },
 
-  // Paletas para efectos
+  // Paletas para efectos (estilo Blasphemous: blanco hueso → carmesí → granate → negro sangre)
   PALETTES: {
-    sword: ['#ffffff', '#e6dcff', '#b79cff', '#7c4df0', '#3a1a90'],
-    archer: ['#ffffff', '#fff6c0', '#ffd86b', '#ff8a2b', '#b8330a'],
-    fan: ['#ffffff', '#ffd6ec', '#ff6fb5', '#c81e6a', '#5a0a3a'],
-    chain: ['#ffffff', '#fff3a0', '#ffd23a', '#e09a00', '#6a3a00'],
+    sword: ['#ffffff', '#ffebe8', '#d4141e', '#8b0a12', '#3a0508'],
+    archer: ['#ffffff', '#ffe8d0', '#ff6b3a', '#c8330a', '#5a1205'],
+    fan: ['#ffffff', '#ffe8f0', '#d4141e', '#8b0a12', '#3a0508'],
+    chain: ['#ffffff', '#fff3a0', '#e09a00', '#8b5a00', '#3a1a00'],
     staff: ['#ffffff', '#a7f3d0', '#34d399', '#059669', '#022c22'],
     hit: ['#ffffff', '#fff3a0', '#ffc83d', '#ff7a1a', '#c8300a'],
     guard: ['#7fc8ff', '#4a86ff', '#2d5fe0'],

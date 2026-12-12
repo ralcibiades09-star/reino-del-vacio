@@ -4,18 +4,18 @@ import { CONFIG, getPalette } from '../shared/config.js';
 // ---------- Personajes ----------
 export const CL = {
   sword: {
-    n: 'ESPADACHÍN', col: '#a78bfa', sc: 2, spd: 140, ult: 'ESPADA DEL VACÍO',
+    n: 'SAMURÁI DEL VACÍO', col: '#d4141e', sc: 2, spd: 142, ult: 'IAI: CORTE DEL ABISMO',
     P: [
-      { a: 'attack', su: .06, ac: .07, rc: .16, d: 5, r: 64, lg: 150, st: .27, pb: 60 },
-      { a: 'combo', su: .06, ac: .07, rc: .16, d: 5, r: 68, lg: 150, st: .27, pb: 60 },
-      { a: 'counter', su: .1, ac: .09, rc: .3, d: 10, r: 84, lg: 230, st: .4, pb: 170, lau: 1 }
+      { a: 'attack', su: .04, ac: .06, rc: .14, d: 6, r: 78, lg: 180, st: .25, pb: 70 },
+      { a: 'combo', su: .04, ac: .06, rc: .14, d: 5, r: 82, lg: 180, st: .25, pb: 70 },
+      { a: 'counter', su: .12, ac: .08, rc: .28, d: 12, r: 90, lg: 250, st: .45, pb: 180, lau: 1, parry: true }
     ],
-    K: { a: 'kick', su: .1, ac: .09, rc: .26, d: 9, r: 78, lg: 210, st: .4, pb: 130, lau: 1 },
-    A: { a: 'air', su: .05, ac: .22, rc: .1, d: 7, r: 64, st: .4, pb: 80, spike: 1 },
+    K: { a: 'kick', su: .1, ac: .08, rc: .24, d: 8, r: 80, lg: 220, st: .35, pb: 120, lau: 1 },
+    A: { a: 'air', su: .05, ac: .2, rc: .09, d: 8, r: 70, st: .4, pb: 85, spike: 1 },
     U: { a: 'ultimate', su: .55, ac: .4, rc: .45, hd: 5.4, r: 190 }
   },
   archer: {
-    n: 'ARQUERA', col: '#ffd86b', sc: 2, spd: 128, ult: 'FLECHA DEL DESTINO',
+    n: 'ARQUERA PENITENTE', col: '#c8330a', sc: 2, spd: 128, ult: 'FLECHA DEL DESTINO',
     P: [
       { a: 'arrow', ar: 1, su: .12, ac: .02, rc: .2, d: 3, r: 430, sp: 580, w: 40, h: 5, tl: 6, st: .27, pb: 45 },
       { a: 'attack', ar: 1, su: .1, ac: .02, rc: .2, d: 4, r: 430, sp: 620, w: 40, h: 5, tl: 6, st: .27, pb: 45 },
@@ -26,7 +26,7 @@ export const CL = {
     U: { a: 'ultimate', su: .55, ac: .4, rc: .45, hd: 4.2, r: 640 }
   },
   fan: {
-    n: 'ABANICO', col: '#ff6fb5', sc: 2, spd: 148, ult: 'TORMENTA DE ABANICOS',
+    n: 'DANZANTE DE SEDAS', col: '#c81e6a', sc: 2, spd: 148, ult: 'TORMENTA DE ABANICOS',
     P: [
       { a: 'attack', su: .05, ac: .06, rc: .14, d: 4, r: 72, lg: 150, st: .25, pb: 55 },
       { a: 'combo', su: .05, ac: .06, rc: .14, d: 4, r: 76, lg: 150, st: .25, pb: 55 },
@@ -37,7 +37,7 @@ export const CL = {
     U: { a: 'ultimate', su: .5, ac: .35, rc: .4, hd: 4.8, r: 250 }
   },
   chain: {
-    n: 'CADENA', col: '#ffc83d', sc: 2, spd: 128, ult: 'JUICIO DORADO',
+    n: 'FLAGELANTE DE CADENAS', col: '#e09a00', sc: 2, spd: 128, ult: 'JUICIO DORADO',
     P: [
       { a: 'attack', su: .09, ac: .08, rc: .2, d: 5, r: 92, lg: 120, st: .27, pb: 50 },
       { a: 'combo', su: .09, ac: .08, rc: .2, d: 5, r: 100, lg: 120, st: .27, pb: 50 },
@@ -51,39 +51,39 @@ export const CL = {
 
 // ---------- Especiales y Agarre ----------
 Object.assign(CL.sword, {
-  w: 'ESPADA DEL VACÍO', pt: [6, 0, 22, 22], pc: [2, 0, 26, 32],
+  w: 'KATANA MALDITA', pt: [6, 0, 22, 22], pc: [4, 0, 30, 36],
   S: [
-    { nm: 'ONDA DE KI', cd: 5, a: 'combo', ar: 1, spc: 1, orb: 1, su: .16, ac: .02, rc: .32, d: 8, r: 640, sp: 340, w: 30, h: 9, st: .34, pb: 110 },
-    { nm: 'CORTE ASCENDENTE', cd: 7, a: 'air', up: 400, vx: 40, inv: .22, su: .05, ac: .3, rc: .32, d: 11, r: 80, st: .4, pb: 90, lau: 1 }
+    { nm: 'ONDA CARMESÍ', cd: 5, a: 'combo', ar: 1, spc: 1, orb: 1, su: .14, ac: .02, rc: .3, d: 9, r: 640, sp: 360, w: 36, h: 10, st: .35, pb: 120 },
+    { nm: 'ARCO BLANCO HUESO', cd: 7, a: 'air', up: 420, vx: 50, inv: .25, su: .05, ac: .3, rc: .3, d: 12, r: 80, st: .4, pb: 100, lau: 1 }
   ],
-  T: { nm: 'LANZAMIENTO', a: 'counter', su: .12, ac: .05, rc: .42, d: 12, r: 58, st: .5, pb: 280, lau: 1 }
+  T: { nm: 'IAI: SENKA', a: 'counter', su: .1, ac: .04, rc: .38, d: 14, r: 60, st: .55, pb: 300, lau: 1 }
 });
 
 Object.assign(CL.archer, {
-  w: 'ARCO DIVINO', pt: [6, 0, 22, 22], pc: [2, 0, 28, 32],
+  w: 'ARCO DE HUESO', pt: [6, 0, 22, 22], pc: [2, 0, 28, 32],
   S: [
-    { nm: 'FLECHA PERFORANTE', cd: 8, a: 'arrow', ar: 1, su: .22, ac: .02, rc: .34, d: 12, r: 640, sp: 950, w: 90, h: 8, tl: 20, st: .42, pb: 230, lau: 1 },
-    { nm: 'SALTO DE LUNA', cd: 7, a: 'air', ar: 1, up: 350, vx: -120, inv: .28, su: .06, ac: .02, rc: .36, d: 9, r: 640, sp: 560, vy: -300, w: 50, h: 6, tl: 10, st: .4, pb: 120, lau: 1 }
+    { nm: 'FLECHA CARMESÍ', cd: 8, a: 'arrow', ar: 1, su: .22, ac: .02, rc: .34, d: 12, r: 640, sp: 950, w: 90, h: 8, tl: 20, st: .42, pb: 230, lau: 1 },
+    { nm: 'SALTO DEL ABISMO', cd: 7, a: 'air', ar: 1, up: 350, vx: -120, inv: .28, su: .06, ac: .02, rc: .36, d: 9, r: 640, sp: 560, vy: -300, w: 50, h: 6, tl: 10, st: .4, pb: 120, lau: 1 }
   ],
-  T: { nm: 'A QUEMARROPA', a: 'counter', su: .14, ac: .05, rc: .4, d: 11, r: 56, st: .5, pb: 260, lau: 1 }
+  T: { nm: 'PENITENCIA CERCANA', a: 'counter', su: .14, ac: .05, rc: .4, d: 11, r: 56, st: .5, pb: 260, lau: 1 }
 });
 
 Object.assign(CL.chain, {
-  w: 'GUADAÑA DORADA', pt: [3, 0, 22, 22], pc: [0, 0, 27, 48],
+  w: 'CADENA DEL PECADO', pt: [3, 0, 22, 22], pc: [0, 0, 27, 48],
   S: [
-    { nm: 'CADENA DORADA', cd: 6, a: 'chainsp', lash: 1, su: .2, ac: .1, rc: .34, d: 8, r: 250, st: .45, pb: -330 },
-    { nm: 'TORMENTA DORADA', cd: 8, a: 'storm', up: 380, vx: 50, inv: .24, su: .06, ac: .3, rc: .34, d: 10, r: 110, st: .4, pb: 100, lau: 1 }
+    { nm: 'LATIGO CARMESÍ', cd: 6, a: 'chainsp', lash: 1, su: .2, ac: .1, rc: .34, d: 8, r: 250, st: .45, pb: -330 },
+    { nm: 'TORMENTA DE HIERRO', cd: 8, a: 'storm', up: 380, vx: 50, inv: .24, su: .06, ac: .3, rc: .34, d: 10, r: 110, st: .4, pb: 100, lau: 1 }
   ],
   T: { nm: 'CADENA ATRAPADORA', a: 'counter', su: .14, ac: .05, rc: .42, d: 12, r: 78, st: .5, pb: 280, lau: 1 }
 });
 
 Object.assign(CL.fan, {
-  w: 'ABANICOS DE SEDA', pt: [8, 0, 28, 28], pc: [4, 0, 34, 34],
+  w: 'ABANICOS DE LUTO', pt: [8, 0, 28, 28], pc: [4, 0, 34, 34],
   S: [
-    { nm: 'ABANICO VOLADOR', cd: 5, a: 'attack', ar: 1, spc: 1, orb: 1, su: .14, ac: .02, rc: .3, d: 7, r: 640, sp: 470, w: 30, h: 7, st: .3, pb: 90 },
-    { nm: 'DANZA ASCENDENTE', cd: 7, a: 'dance', up: 380, vx: 50, inv: .24, su: .06, ac: .3, rc: .34, d: 10, r: 96, st: .4, pb: 100, lau: 1 }
+    { nm: 'PÉTALO CARMESÍ', cd: 5, a: 'attack', ar: 1, spc: 1, orb: 1, su: .14, ac: .02, rc: .3, d: 7, r: 640, sp: 470, w: 30, h: 7, st: .3, pb: 90 },
+    { nm: 'DANZA DEL VACÍO', cd: 7, a: 'dance', up: 380, vx: 50, inv: .24, su: .06, ac: .3, rc: .34, d: 10, r: 96, st: .4, pb: 100, lau: 1 }
   ],
-  T: { nm: 'GIRO DE SEDA', a: 'dance', su: .12, ac: .05, rc: .42, d: 11, r: 62, st: .5, pb: 270, lau: 1 }
+  T: { nm: 'GIRO DE PENITENCIA', a: 'dance', su: .12, ac: .05, rc: .42, d: 11, r: 62, st: .5, pb: 270, lau: 1 }
 });
 
 // ---------- Poses y frases de victoria ----------
@@ -92,8 +92,8 @@ Object.assign(CL.sword, {
     seq: [['attack', 0, .1], ['attack', 4, .1], ['attack', 6, .14]],
     hold: ['attack', 6],
     fx: 'void',
-    q: ['El vacío ya te reclamó.', 'Tu espada llegó tarde.', 'Silencio... así termina todo.', 'No hay sombra que yo no corte.'],
-    qm: ['El vacío no perdona. Yo tampoco.', 'Nadie corta el vacío... salvo yo.']
+    q: ['La hoja no perdona.', 'Tu pecado... cortado.', 'El vacío exige penitencia.', 'Ni la muerte escapa a mi filo.'],
+    qm: ['El Iai es absoluta verdad.', 'Mi katana bebe del abismo.']
   }
 });
 
@@ -142,10 +142,11 @@ export const SUPH = { st: .36, pb: 35 };
 export const SUPL = { st: .4, pb: 300, lau: 1, big: 1 };
 
 export const PAL = {
-  chain: ['#ffffff', '#fff3a0', '#ffd23a', '#e09a00', '#6a3a00'],
-  sword: ['#ffffff', '#e6dcff', '#b79cff', '#7c4df0', '#3a1a90'],
-  archer: ['#ffffff', '#fff6c0', '#ffd86b', '#ff8a2b', '#b8330a'],
-  fan: ['#ffffff', '#ffd6ec', '#ff6fb5', '#c81e6a', '#5a0a3a']
+  // Paletas Blasphemous: blanco hueso → carmesí → granate → negro sangre
+  sword: ['#ffffff', '#ffebe8', '#d4141e', '#8b0a12', '#3a0508'],
+  archer: ['#ffffff', '#ffe8d0', '#ff6b3a', '#c8330a', '#5a1205'],
+  fan: ['#ffffff', '#ffe8f0', '#d4141e', '#8b0a12', '#3a0508'],
+  chain: ['#ffffff', '#fff3a0', '#e09a00', '#8b5a00', '#3a1a00']
 };
 
 export const HITP = ['#ffffff', '#fff3a0', '#ffc83d', '#ff7a1a', '#c8300a'];
