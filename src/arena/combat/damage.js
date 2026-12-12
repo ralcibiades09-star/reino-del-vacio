@@ -1,6 +1,6 @@
 /** Sistema de daño: hitboxes, guard break, knockback, combo scaling */
 import { W, FY, clamp, rnd } from '../constants.js';
-import { PAL, HITP, SUPH, SUPL } from '../data.js';
+import { PAL, HITP, SUPH, SUPL, CMB_MAX } from '../data.js';
 import { triggerStageReaction } from '../stage.js';
 import { fxe, spark, noise, beep, addImpactFlash } from '../fx.js';
 import { w, hs, shake, flash, setHs, setShake, setFlash, setTs, setTsT } from '../state.js';
@@ -59,7 +59,20 @@ export function hurt(o, ax, own, m, type) {
   }
 
   const wasL = o.st === 'launch';
-  o.hf = .09; o.atk = null; own.cmb++; own.cmbT = 1;
+  o.hf = .09; o.atk = null;
+
+  // Límite de combos (CMB_MAX): el golpe #6 fuerza derribo con invulnerabilidad al levantarse
+  if (own.cmb === CMB_MAX - 1) {
+    own.cmb = 0; own.cmbT = 1;
+    o.st = 'down'; o.t = 0; o.vx = dir * (m.pb || 100) * .5; o.vy = 0;
+    o.y = 0; o.aired = 0; o.hurtType = 'heavy';
+    o.spn = 'LÍMITE'; o.spT = 1; o.spc = '#ffd86b';
+    fxe('hit', hx, hy, 2, 0, -dir); spark(hx, hy, '#ffd86b', 8);
+    beep(150, 300, .2, 'square', .08); setShake(Math.max(shake, 6));
+    if (o.hp <= 0) { o.st = 'ko'; o.t = 0; o.vy = 300; o.vx = dir * (sup ? 330 : 250); o.y = Math.max(o.y, .1); o.bounced = 0; setHs(.32); setShake(13); setFlash(.85); setTs(.3); setTsT(1); fxe('boom', o.x, FY - o.y - 40, 2, own.cls); fxe('ring', o.x, FY + 2, 130, own.cls); beep(110, 30, .7, 'sawtooth', .12); noise(.7, .14, 2500); }
+    return 1;
+  }
+  own.cmb++; own.cmbT = 1;
 
   const air = o.y > 0 || m.lau || wasL || o.hp <= 0;
 

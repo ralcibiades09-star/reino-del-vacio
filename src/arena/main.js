@@ -11,7 +11,7 @@ import { CL, PAL, AT, loaded, BASH, AMMAX, AMCD, QCF, DPM, SUPH, SUPL, FD, STAGE
 import { stageDef, setStageBg, updateStageBg, resetAmbient, setStage, buildStageUI, pushAmbient, triggerStageReaction, updateStage, drawStageOverlay, drawAmbient, drawStageTitle, stageIdx, stageAuto, stageFocus, stageToast, stageRounds, AMB, stageFx } from './stage.js';
 import { STAGES } from './stageData.js';
 import { beep, noise, addFX, fxe, spark, fxUpd, projFx, SIL, silh, ghostTick, floaters, winFx, FX, SP, GH, drawFX } from './fx.js';
-import { scene, sel, cpu, pl, PR, w, rn, hs, shake, flash, ts, tsT, fl, net, EV, sn, CN, HK, EK, KM, ctl, rst, mk, startMatch, startRound, showMenu, getIn, clrE, stat, setCpu, setSel, setRn, setScene, setW, setShake, setFlash, setHs, setTs, setTsT, setPl, setNet, addFl, nextSn } from './state.js';
+import { scene, sel, cpu, pl, PR, w, rn, hs, shake, flash, ts, tsT, fl, net, EV, sn, CN, HK, EK, KM, ctl, rst, mk, startMatch, startRound, showMenu, getIn, clrE, stat, setCpu, setSel, setRn, setScene, setW, setShake, setFlash, setHs, setTs, setTsT, setPl, setNet, addFl, nextSn, setCpuDifficulty, getCpuDifficulty, getCpu } from './state.js';
 import { cam, camUpd } from './camera.js';
 import { draw } from './render.js';
 import { step } from './combat.js';
@@ -82,7 +82,7 @@ const code = () => $('code').value.trim().toUpperCase();
 $('qk').onclick = () => goOnline({ t: 'f_quick' }); $('mkroom').onclick = () => goOnline({ t: 'f_create' });
 $('join').onclick = () => code().length === 4 ? goOnline({ t: 'f_join', code: code() }) : stat('Escribe el código de 4 letras');
 $('cancel').onclick = () => netLeave('');
-$('mode').onclick = () => { setCpu(!cpu); ref(); }; $('go').onclick = () => { beep(300, 600, .1, 'square', .05); startMatch(); }; ref();
+$('mode').onclick = () => { setCpu(!cpu); ref(); }; $('go').onclick = () => { beep(300, 600, .1, 'square', .05); try { startMatch(); } catch (e) { console.error('startMatch error:', e); stat('ERROR: ' + e.message); } }; ref(); setupDifficulty();
 buildStageUI(); setStage(0);
 loaded.then(() => { portraits.forEach(q => { const A = AT[q.k], f = A.meta.idle[0], pc = CL[q.k].pc, s = Math.max(1, Math.floor(Math.min(90 / pc[2], 116 / pc[3]))), x = q.c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(A.img, f.x + pc[0], f.y + pc[1], pc[2], pc[3], (96 - pc[2] * s) / 2, 118 - pc[3] * s, pc[2] * s, pc[3] * s); }); $('go').disabled = false; $('go').textContent = '¡PELEAR!'; ['qk', 'mkroom', 'join'].forEach(k => $(k).disabled = false); const sala = new URLSearchParams(location.search).get('sala'); if (sala) { $('code').value = sala.toUpperCase().slice(0, 4); $('join').click(); } }).catch(() => { $('go').textContent = 'ERROR: abre con node server.js'; });
 
@@ -94,6 +94,9 @@ function showArenaHint() { try { if (shouldShowTutorial('arena')) { startTutoria
 
 // boot
 loadSettings(); addSettingsButton(); addMenuSettingsButton(); try { MUSIC.play('menu'); } catch (e) {} showArenaHint();
+
+// Exponer estado para debugging/testing
+window.__arenaState = { get scene() { return scene; }, get cpu() { return cpu; }, get cpuDifficulty() { return cpuDifficulty; }, get sel() { return sel; } };
 
 let last = 0;
 
@@ -134,3 +137,40 @@ function rs() {
 
 // Helper para input táctil
 function press(a, on) { const code = KM[0][a]; if (on) { if (!HK[code]) EK[code] = 1; HK[code] = 1; } else HK[code] = 0; }
+
+// ---- Selector de dificultad CPU ----
+function setupDifficulty() {
+  const difEl = $('difficulty');
+  const vals = { 'dif-easy': 'easy', 'dif-normal': 'normal', 'dif-hard': 'hard' };
+
+  function updateDifficultyUI() {
+    if (!difEl) return;
+    const c = getCpu();
+    difEl.classList.toggle('hidden', !c);
+    if (!c) return;
+    const current = getCpuDifficulty();
+    Object.keys(vals).forEach(id => {
+      const b = $(id);
+      if (b) b.classList.toggle('dif-sel', vals[id] === current);
+    });
+    console.log('[DIFF] UI updated, current=', current);
+  }
+
+  // Listener global: robusto contra minificación y cambios de visibilidad
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('button[id^="dif-"]');
+    if (!btn || !vals[btn.id]) return;
+    console.log('[DIFF] Click on', btn.id, '->', vals[btn.id]);
+    setCpuDifficulty(vals[btn.id]);
+    updateDifficultyUI();
+  });
+
+  // Actualiza visibilidad al cambiar modo
+  const modeBtn = $('mode');
+  if (modeBtn) {
+    const orig = modeBtn.onclick;
+    modeBtn.onclick = () => { if (orig) orig(); updateDifficultyUI(); };
+  }
+
+  updateDifficultyUI();
+}

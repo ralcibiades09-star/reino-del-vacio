@@ -73,6 +73,10 @@ button:active{transform:translateY(4px);box-shadow:none}
 #lb-cd b.pop{animation:pop .5s ease-out}
 @keyframes pop{0%{transform:scale(1.9);opacity:.2}100%{transform:scale(1);opacity:1}}
 #stat{min-height:14px;font-size:9px;color:#ffd86b;max-width:760px;word-break:break-all;line-height:1.8}
+#difficulty{display:flex;align-items:center;gap:10px;margin-top:10px;color:#e8e0ff}
+#difficulty button{font-size:9px;padding:8px 12px;color:#d9c8ff;background:#120c22;border:2px solid #4a3a90;box-shadow:0 3px 0 #000;cursor:pointer}
+#difficulty button:hover{background:#1a1230;border-color:#b79cff}
+#difficulty button.dif-sel{border-color:#ffd86b;color:#ffd86b;box-shadow:0 3px 0 #000,0 0 14px #ffd86b55}
 </style></head><body>
 <img id="stage-bg" alt="" aria-hidden="true">
 <canvas id="c"></canvas>
@@ -96,6 +100,12 @@ button:active{transform:translateY(4px);box-shadow:none}
   <div id="cols"></div>
   <div id="stages"></div>
   <div><button id="mode"></button> &nbsp; <button id="go" class="big" disabled>CARGANDO…</button> &nbsp; <button id="kbm">⌨ CONTROLES</button> &nbsp; <button id="settings-menu">⚙ AJUSTES</button> &nbsp; <button onclick="location.href='index.html'+location.search">← MENÚ</button></div>
+  <div id="difficulty" class="hidden">
+    <span style="color:#ffd86b;font-size:8px;text-shadow:1px 1px 0 #000">DIFICULTAD CPU</span>
+    <button id="dif-easy">FÁCIL</button>
+    <button id="dif-normal" class="dif-sel">NORMAL</button>
+    <button id="dif-hard">DIFÍCIL</button>
+  </div>
   <div id="online"><input id="nick" maxlength="12" placeholder="Tu apodo" autocomplete="off">
     <button id="qk" disabled>PARTIDA RÁPIDA</button><button id="mkroom" disabled>CREAR SALA</button>
     <input id="code" maxlength="4" placeholder="CÓDIGO" autocomplete="off"><button id="join" disabled>UNIRSE</button>

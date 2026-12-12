@@ -1,6 +1,6 @@
 /** Movimiento y máquinas de estado del jugador */
 import { W, FY, GR, clamp } from '../constants.js';
-import { CL, BUFK, TECHK, AT, SUPH, SUPL, winPose, atkFrame } from '../data.js';
+import { CL, BUFK, TECHK, AT, SUPH, SUPL, CMB_MAX, winPose, atkFrame } from '../data.js';
 import { winFx, ghostTick, fxe, noise, beep } from '../fx.js';
 import { triggerStageReaction } from '../stage.js';
 import { inR, hurt } from './damage.js';
@@ -76,7 +76,9 @@ export function upd(p, o, I, dt) {
     // Cancels durante ataque (solo si conectó)
     if (p.st === 'atk' && p.atk) {
       const k = p.atk;
-      if ((k.hit || k.m.ar) && k.type !== 'U' && k.type !== 'A' && k.type !== 'S' && k.type !== 'T' && gnd && k.t >= k.m.su + k.m.ac * .5) {
+      // Hard combo limit: al llegar a CMB_MAX, forzar knockdown en el siguiente golpe
+      const atMaxCombo = o.cmb >= CMB_MAX;
+      if ((k.hit || k.m.ar) && k.type !== 'U' && k.type !== 'A' && k.type !== 'S' && k.type !== 'T' && gnd && k.t >= k.m.su + k.m.ac * .5 && !atMaxCombo) {
         if (p.bf.x > 0 && p.m >= 100 && k.hit) startSuper(p, o);
         else if (k.hit && trySpecial(p)) {}
         else if (k.type === 'P' && p.bf.p > 0 && k.ci < 2) startAtk(p, c.P[k.ci + 1], 'P', k.ci + 1);

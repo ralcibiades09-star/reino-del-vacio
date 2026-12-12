@@ -5,7 +5,7 @@ import { audio, MUSIC, SFX } from '../shared/audio.js';
 import { makeControls } from '../../controls.js';
 import { stageAuto, stageIdx, stageRoundBump, setStage } from './stage.js';
 import { fxe, beep, spark, FX, SP, GH, IFL } from './fx.js';
-import { aiIn } from './ai.js';
+import { aiIn, initAi } from './ai.js';
 import { netLeave, lbReady, lbPick, netAgain } from './online.js';
 
 // ---- Estado global ----
@@ -39,6 +39,10 @@ export { FX, SP, GH, IFL };
 
 // ---- Setters (los imports de ESM son de solo lectura) ----
 export function setCpu(v) { cpu = v; }
+export let cpuDifficulty = 'normal';
+export function setCpuDifficulty(v) { cpuDifficulty = v; }
+export function getCpuDifficulty() { return cpuDifficulty; }
+export function getCpu() { return cpu; }
 export function setSel(v) { sel = v; }
 export function setRn(v) { rn = v; }
 export function setScene(v) { scene = v; }
@@ -128,7 +132,7 @@ export function rst(p, i) {
 export function startMatch() {
   try { audio.ensure(); MUSIC.stop(); MUSIC.play('battle'); } catch (e) {}
   setPl([mk(sel[0], 0), mk(sel[1], 1)]);
-  if (cpu) pl[1].ai = { t: 0, cd: 0, atk: null, in: { l: 0, r: 0, dn: 0, up: 0, p: 0, k: 0, x: 0, dd: 0 } };
+  if (cpu) pl[1].ai = initAi(cpuDifficulty);
   setRn(1); setScene('fight'); $('menu').classList.add('hidden'); startRound();
   if (TOUCH && !document.fullscreenElement) {
     const d = document, e = d.documentElement;

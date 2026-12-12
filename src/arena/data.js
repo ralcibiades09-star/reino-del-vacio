@@ -15,26 +15,26 @@ export const CL = {
     U: { a: 'ultimate', su: .55, ac: .4, rc: .45, hd: 5.4, r: 190 }
   },
   archer: {
-    n: 'ARQUERA', col: '#ffd86b', sc: 2, spd: 132, ult: 'FLECHA DEL DESTINO',
+    n: 'ARQUERA', col: '#ffd86b', sc: 2, spd: 128, ult: 'FLECHA DEL DESTINO',
     P: [
-      { a: 'arrow', ar: 1, su: .1, ac: .02, rc: .16, d: 4, r: 430, sp: 580, w: 40, h: 5, tl: 6, st: .27, pb: 50 },
-      { a: 'attack', ar: 1, su: .08, ac: .02, rc: .16, d: 5, r: 430, sp: 620, w: 40, h: 5, tl: 6, st: .27, pb: 50 },
-      { a: 'arrow', ar: 1, n: 3, su: .14, ac: .02, rc: .3, d: 11, r: 430, sp: 640, w: 44, h: 6, tl: 8, st: .4, pb: 170, lau: 1 }
+      { a: 'arrow', ar: 1, su: .12, ac: .02, rc: .2, d: 3, r: 430, sp: 580, w: 40, h: 5, tl: 6, st: .27, pb: 45 },
+      { a: 'attack', ar: 1, su: .1, ac: .02, rc: .2, d: 4, r: 430, sp: 620, w: 40, h: 5, tl: 6, st: .27, pb: 45 },
+      { a: 'arrow', ar: 1, n: 3, su: .16, ac: .02, rc: .35, d: 9, r: 430, sp: 640, w: 44, h: 6, tl: 8, st: .4, pb: 150, lau: 1 }
     ],
-    K: { a: 'counter', ar: 1, su: .14, ac: .02, rc: .26, d: 9, r: 430, sp: 760, w: 60, h: 7, tl: 12, st: .4, pb: 140, lau: 1 },
-    A: { a: 'air', ar: 1, su: .05, ac: .02, rc: .12, d: 7, r: 430, sp: 480, vy: 270, w: 40, h: 5, tl: 7, st: .4, pb: 80, spike: 1 },
-    U: { a: 'ultimate', su: .55, ac: .4, rc: .45, hd: 4.6, r: 640 }
+    K: { a: 'counter', ar: 1, su: .16, ac: .02, rc: .3, d: 8, r: 430, sp: 760, w: 60, h: 7, tl: 12, st: .4, pb: 120, lau: 1 },
+    A: { a: 'air', ar: 1, su: .06, ac: .02, rc: .14, d: 6, r: 430, sp: 480, vy: 270, w: 40, h: 5, tl: 7, st: .4, pb: 70, spike: 1 },
+    U: { a: 'ultimate', su: .55, ac: .4, rc: .45, hd: 4.2, r: 640 }
   },
   fan: {
-    n: 'ABANICO', col: '#ff6fb5', sc: 2, spd: 138, ult: 'TORMENTA DE ABANICOS',
+    n: 'ABANICO', col: '#ff6fb5', sc: 2, spd: 148, ult: 'TORMENTA DE ABANICOS',
     P: [
-      { a: 'attack', su: .06, ac: .07, rc: .16, d: 5, r: 72, lg: 150, st: .27, pb: 60 },
-      { a: 'combo', su: .06, ac: .07, rc: .16, d: 5, r: 76, lg: 150, st: .27, pb: 60 },
-      { a: 'dance', su: .1, ac: .09, rc: .3, d: 9, r: 94, lg: 230, st: .4, pb: 170, lau: 1 }
+      { a: 'attack', su: .05, ac: .06, rc: .14, d: 4, r: 72, lg: 150, st: .25, pb: 55 },
+      { a: 'combo', su: .05, ac: .06, rc: .14, d: 4, r: 76, lg: 150, st: .25, pb: 55 },
+      { a: 'dance', su: .08, ac: .08, rc: .26, d: 8, r: 94, lg: 230, st: .35, pb: 150, lau: 1 }
     ],
-    K: { a: 'corte', su: .12, ac: .1, rc: .26, d: 9, r: 100, lg: 270, st: .4, pb: 140, lau: 1 },
-    A: { a: 'air', su: .05, ac: .22, rc: .1, d: 7, r: 70, st: .4, pb: 80, spike: 1 },
-    U: { a: 'ultimate', su: .55, ac: .4, rc: .45, hd: 5, r: 250 }
+    K: { a: 'corte', su: .1, ac: .09, rc: .24, d: 8, r: 100, lg: 270, st: .35, pb: 130, lau: 1 },
+    A: { a: 'air', su: .04, ac: .2, rc: .09, d: 6, r: 70, st: .35, pb: 75, spike: 1 },
+    U: { a: 'ultimate', su: .5, ac: .35, rc: .4, hd: 4.8, r: 250 }
   },
   chain: {
     n: 'CADENA', col: '#ffc83d', sc: 2, spd: 128, ult: 'JUICIO DORADO',
@@ -62,7 +62,7 @@ Object.assign(CL.sword, {
 Object.assign(CL.archer, {
   w: 'ARCO DIVINO', pt: [6, 0, 22, 22], pc: [2, 0, 28, 32],
   S: [
-    { nm: 'FLECHA PERFORANTE', cd: 6, a: 'arrow', ar: 1, su: .22, ac: .02, rc: .34, d: 12, r: 640, sp: 950, w: 90, h: 8, tl: 20, st: .42, pb: 230, lau: 1 },
+    { nm: 'FLECHA PERFORANTE', cd: 8, a: 'arrow', ar: 1, su: .22, ac: .02, rc: .34, d: 12, r: 640, sp: 950, w: 90, h: 8, tl: 20, st: .42, pb: 230, lau: 1 },
     { nm: 'SALTO DE LUNA', cd: 7, a: 'air', ar: 1, up: 350, vx: -120, inv: .28, su: .06, ac: .02, rc: .36, d: 9, r: 640, sp: 560, vy: -300, w: 50, h: 6, tl: 10, st: .4, pb: 120, lau: 1 }
   ],
   T: { nm: 'A QUEMARROPA', a: 'counter', su: .14, ac: .05, rc: .4, d: 11, r: 56, st: .5, pb: 260, lau: 1 }
@@ -128,8 +128,9 @@ Object.assign(CL.fan, {
 });
 
 // ---------- Constantes de combate ----------
-export const AMMAX = 3;
-export const AMCD = 6;
+export const AMMAX = 2;
+export const AMCD = 8;
+export const CMB_MAX = 6;
 
 export const BASH = {
   P: { a: 'attack', su: .08, ac: .07, rc: .2, d: 3, r: 62, lg: 60, st: .22, pb: 50 },
