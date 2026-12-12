@@ -13,9 +13,10 @@ export function inR(p, o, r, both) {
 
 // ---- Guard Break ----
 export function gbreak(o, dir, own) {
-  o.gd = 40; o.gdT = 1.3; o.st = o.y > 0 ? 'launch' : 'hurt';
-  if (o.y > 0) { o.vy = 120; o.bounced = 0; }
+  o.gd = 40; o.gdT = 1.3; o.st = 'block_break';
   o.t = 0; o.stun = 1.15; o.atk = null; o.vx = dir * 170;
+  o.hurtType = 'heavy';
+  if (o.y > 0) { o.vy = 120; o.bounced = 0; o.st = 'launch'; }
   o.spn = 'GUARD BREAK'; o.spT = 1.3; o.spc = '#ff6a6a';
   const hy = FY - o.y - 46;
   fxe('hit', o.x, hy, 3, 0, -dir); fxe('ring', o.x, FY + 2, 120, own.cls);
@@ -68,7 +69,12 @@ export function hurt(o, ax, own, m, type) {
     else { o.js = wasL ? o.js + 1 : 1; o.vy = o.js > 4 ? Math.min(o.vy, 60) : (m.lau ? 330 : wasL ? 250 : 210); }
     o.y = Math.max(o.y, .1);
   } else if (o.hp > 0) {
-    o.st = 'hurt'; o.t = 0; o.stun = m.st || .26; o.vx = dir * (m.pb || 100);
+    const isHeavy = m.lau || m.big || m.d >= 9;
+    const isMedium = m.d >= 6;
+    o.st = 'hurt'; o.t = 0;
+    o.hurtType = isHeavy ? 'heavy' : isMedium ? 'medium' : 'light';
+    o.stun = isHeavy ? 0.5 : isMedium ? 0.35 : (m.st || 0.26);
+    o.vx = dir * (m.pb || 100);
   }
 
   const sz = sup ? (m.big ? 3 : 1) : big ? 2 : 1;

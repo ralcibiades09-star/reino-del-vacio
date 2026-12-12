@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.backup-sprites/
 .DS_Store
 *.log
 npm-debug.log*

@@ -130,9 +130,11 @@ export function upd(p, o, I, dt) {
   }
 
   // Recuperación estados
-  if (p.st === 'hurt' && p.t > p.stun && p.y <= 0) p.st = 'idle';
+  if (p.st === 'hurt' && p.t > p.stun && p.y <= 0) { p.st = 'idle'; p.hurtType = null; }
   if (p.st === 'down' && p.t > .6) { p.st = 'getup'; p.t = 0; p.inv = .4; }
-  if (p.st === 'getup' && p.t > .26) p.st = 'idle';
+  if (p.st === 'getup' && p.t > .26) { p.st = 'idle'; }
+  // Guard break recovery
+  if (p.st === 'block_break' && p.t > 0.5) { p.st = 'hurt'; p.t = 0; p.hurtType = 'heavy'; }
 
   // Gravedad y suelo
   if (p.y > 0 || p.vy !== 0) { p.vy -= GR * dt; p.y += p.vy * dt; if (p.y <= 0) land(p); }
@@ -162,16 +164,32 @@ export function upd(p, o, I, dt) {
   const n = a => M[a].length;
   if (p.st === 'atk') { const k = p.atk; if (k.type === 'U' && k.t < k.m.su && M.aura) { p.anim = 'aura'; p.fi = 0; } else { p.anim = k.m.a; p.fi = atkFrame(k, n(p.anim)); } }
   else if (p.st === 'walk') { p.anim = 'walk'; p.fi = Math.floor(p.at * 9); }
-  else if (p.st === 'dash') { p.anim = 'run'; p.fi = Math.floor(p.at * 16); }
+  // Animación de dash
+  else if (p.st === 'dash') { p.anim = M.dash ? 'dash' : 'run'; p.fi = Math.floor(p.at * 16) % n('dash'); }
   else if (p.st === 'bdash') { p.anim = 'dodge'; p.fi = clamp(Math.floor(p.t / .3 * n('dodge')), 0, n('dodge') - 1); }
   else if (p.st === 'jump') { p.anim = 'jump'; p.fi = clamp(Math.floor((1 - (p.vy + 430) / 860) * n('jump')), 0, n('jump') - 1); }
-  else if (p.st === 'block' || p.st === 'ablock') { p.anim = M.crouch ? 'crouch' : 'dodge'; p.fi = 0; }
+  // Animación de bloqueo (entrada + hold)
+  else if (p.st === 'block' || p.st === 'ablock') {
+    const bs = M.block_start;
+    if (bs && p.t < bs.length * 0.08) { p.anim = 'block_start'; p.fi = Math.min(p.fi, bs.length - 1); }
+    else { p.anim = M.block_hold ? 'block_hold' : (M.crouch ? 'crouch' : 'dodge'); p.fi = Math.floor(p.at * 4) % n(p.anim); }
+  }
+  else if (p.st === 'block_break') { p.anim = M.block_break ? 'block_break' : 'hurt'; p.fi = Math.min(Math.floor(p.at * 10), n('block_break') - 1); }
   else if (p.st === 'rcv') { p.anim = 'dodge'; p.fi = clamp(Math.floor(p.t / .4 * n('dodge')), 0, n('dodge') - 1); }
   else if (p.st === 'win') { [p.anim, p.fi] = winPose(p, c.V); winFx(p, dt); }
-  else if (p.st === 'hurt') { p.anim = M.hurt ? 'hurt' : 'idle'; p.fi = 0; }
-  else if (p.st === 'launch') { p.anim = M.hurt ? 'hurt' : 'jump'; p.fi = M.hurt ? 0 : n('jump') - 1; }
+  // Animación de hurt diferenciada por tipo de daño
+  else if (p.st === 'hurt') {
+    const ht = p.hurtType || 'light';
+    const animName = ht === 'heavy' && M.hurt_heavy ? 'hurt_heavy' : ht === 'medium' && M.hurt_medium ? 'hurt_medium' : (M.hurt_light ? 'hurt_light' : (M.hurt ? 'hurt' : 'idle'));
+    p.anim = animName; p.fi = 0;
+  }
+  else if (p.st === 'launch') { p.anim = M.hurt_heavy ? 'hurt_heavy' : (M.hurt ? 'hurt' : 'jump'); p.fi = Math.min(Math.floor(p.t * 8), n(p.anim) - 1); }
   else if (p.st === 'down' || p.st === 'ko') { if (M.down1) { p.anim = p.y > 0 ? 'hurt' : p.t < .3 ? 'down1' : 'down2'; p.fi = 0; } else { p.anim = 'jump'; p.fi = n('jump') - 1; } }
-  else if (p.st === 'getup') { p.anim = M.crouch ? 'crouch' : 'idle'; p.fi = 0; }
+  else if (p.st === 'getup') {
+    const isFast = p.tcd > 0.4;
+    p.anim = (isFast && M.getup_fast ? 'getup_fast' : isFast === false && M.getup_slow ? 'getup_slow' : (M.crouch ? 'crouch' : 'idle'));
+    p.fi = Math.floor(p.at * (isFast ? 8 : 5)) % n(p.anim);
+  }
   else { p.anim = 'idle'; p.fi = Math.floor(p.at * 6); }
 
   // Squash & stretch

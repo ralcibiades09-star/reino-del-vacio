@@ -116,7 +116,7 @@ export function rst(p, i) {
     hist: [], spn: '', spT: 0, spc: '#fff', st: 'idle', t: 0, at: 0,
     anim: 'idle', fi: 0, atk: null, aired: 0, bounced: 0,
     sx: 1, sy: 1, rot: 0, hf: 0, inv: 0, tcd: 0, wfx: 0, scd: [0, 0],
-    sqT: 0, cmb: 0, cmbT: 0, js: 0, stun: .3, gt: 0, wt: 0,
+    sqT: 0, cmb: 0, cmbT: 0, js: 0, stun: .3, gt: 0, wt: 0, hurtType: null,
     dq: 0, dqT: 0, bf: {}, pv: {}, tp: {},
     // Procedural animation fields (client-side only, not synced)
     landT: 0,       // landing squash timer
