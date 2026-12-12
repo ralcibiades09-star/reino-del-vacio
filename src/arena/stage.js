@@ -1,5 +1,5 @@
 /** Sistema de escenarios multicapa con fondos animados, parallax y atmósfera gótica */
-import { W, H, FY, clamp, rnd, $ } from './constants.js';
+import { W, H, FLOOR_Y, clamp, rnd, $ } from './constants.js';
 import { STAGES } from './stageData.js';
 import { PAL } from './data.js';
 import { fxe, noise, beep, spark, addFX, SP } from './fx.js';
@@ -27,7 +27,7 @@ export const stageFx = {
   flash: 0, glow: 0, pulse: 0,
   pulseX: W / 2, pulseY: H * .3,
   bolt: 0, boltSegs: null,
-  wave: 0, waveX: W / 2, waveY: FY,
+  wave: 0, waveX: W / 2, waveY: FLOOR_Y,
   gust: 0, gustX: W / 2, gustDir: 1,
   flick: 0, fog: 0, fogX: W / 2, fogY: H * .5,
   autoT: 4,
@@ -243,7 +243,7 @@ export function resetAmbient(def) {
   ASH = [];
   for (let i = 0; i < (def.ambCount || 50) * 0.6; i++) {
     ASH.push({
-      x: rnd(0, W), y: rnd(FY, H),
+      x: rnd(0, W), y: rnd(FLOOR_Y, H),
       vx: rnd(-8, 8), vy: rnd(-15, -4),
       size: rnd(1, 2),
       c: def.ambCols[(Math.random() * def.ambCols.length) | 0],
@@ -256,7 +256,7 @@ export function resetAmbient(def) {
   FOG = [];
   for (let i = 0; i < 30; i++) {
     FOG.push({
-      x: rnd(0, W), y: rnd(FY - 20, FY + 40),
+      x: rnd(0, W), y: rnd(FLOOR_Y - 20, FLOOR_Y + 40),
       vx: rnd(-12, 12), vy: rnd(-2, 2),
       size: rnd(8, 24),
       c: def.col2 || def.col,
@@ -280,7 +280,7 @@ export function setStage(i) {
   Object.assign(stageFx, {
     kx: 0, ky: 0, kvx: 0, kvy: 0, flash: 0, glow: 0, pulse: 0,
     pulseX: def.focus[0] * W, pulseY: def.focus[1] * H,
-    bolt: 0, boltSegs: null, wave: 0, waveX: W / 2, waveY: FY,
+    bolt: 0, boltSegs: null, wave: 0, waveX: W / 2, waveY: FLOOR_Y,
     gust: 0, gustX: W / 2, gustDir: 1, flick: 0, fog: 0,
     fogX: W / 2, fogY: H * .5, autoT: rnd(3.5, 7),
     tint: { r: 255, g: 0, b: 0, a: 0, t: 0 }
@@ -332,7 +332,7 @@ function autoLightning(def) {
 
 function autoStageFx(def) {
   if (def.key === 'eclipse-volcan') autoLightning(def);
-  else if (def.key === 'rios-lava') { stageFx.glow = Math.min(1.2, stageFx.glow + .4); stageFx.wave = Math.max(stageFx.wave, .4); stageFx.waveX = rnd(W * .2, W * .8); stageFx.waveY = FY; }
+  else if (def.key === 'rios-lava') { stageFx.glow = Math.min(1.2, stageFx.glow + .4); stageFx.wave = Math.max(stageFx.wave, .4); stageFx.waveX = rnd(W * .2, W * .8); stageFx.waveY = FLOOR_Y; }
   else if (def.key === 'canon-atardecer') { stageFx.gust = Math.min(1.2, stageFx.gust + .45); stageFx.gustX = rnd(W * .2, W * .8); stageFx.gustDir = Math.random() < .5 ? -1 : 1; }
   else { stageFx.flick = Math.min(1, stageFx.flick + .55); stageFx.fog = Math.min(1, stageFx.fog + .4); stageFx.fogX = rnd(W * .2, W * .8); stageFx.fogY = rnd(H * .35, H * .7); }
 }
@@ -371,8 +371,8 @@ export function updateAmbient(dt, def) {
     // Oscilación vertical lenta
     p.y += Math.sin(fl * p.sp * 0.5 + p.ph) * 0.3;
     // Mantener cerca del suelo
-    if (p.y < FY - 30) p.y = FY - 30;
-    if (p.y > FY + 50) p.y = FY + 50;
+    if (p.y < FLOOR_Y - 30) p.y = FLOOR_Y - 30;
+    if (p.y > FLOOR_Y + 50) p.y = FLOOR_Y + 50;
     if (p.x < -p.size) p.x = W + p.size; else if (p.x > W + p.size) p.x = -p.size;
   }
 }
@@ -486,7 +486,7 @@ function drawLavaOverlay(def) {
   const gr = g.createLinearGradient(0, y0, 0, H); gr.addColorStop(0, 'rgba(255,90,10,0)'); gr.addColorStop(1, `rgba(255,70,8,${Math.min(.32, glow)})`);
   g.fillStyle = gr; g.fillRect(0, y0, W, H - y0);
   g.save(); for (let i = 0; i < 4; i++) { const y = H - 14 - i * 9; g.globalAlpha = .13 + stageFx.glow * .16; g.fillStyle = i % 2 ? def.col2 : def.col; for (let x = 0; x < W; x += 8) { const yy = y + Math.sin(x * .045 + fl * (1.8 + i * .25) + i) * 2.5; g.fillRect(x, yy, 6, 2); } } g.restore();
-  if (stageFx.wave > 0) { const u = 1 - stageFx.wave; g.save(); g.globalAlpha = stageFx.wave * .8; g.strokeStyle = def.col2; g.lineWidth = 2; g.beginPath(); g.ellipse(stageFx.waveX, Math.min(FY, stageFx.waveY), 30 + u * 250, 8 + u * 34, 0, 0, 6.283); g.stroke(); g.restore(); }
+  if (stageFx.wave > 0) { const u = 1 - stageFx.wave; g.save(); g.globalAlpha = stageFx.wave * .8; g.strokeStyle = def.col2; g.lineWidth = 2; g.beginPath(); g.ellipse(stageFx.waveX, Math.min(FLOOR_Y, stageFx.waveY), 30 + u * 250, 8 + u * 34, 0, 0, 6.283); g.stroke(); g.restore(); }
   g.save(); g.globalAlpha = .06 + stageFx.glow * .08; g.fillStyle = def.col; for (let i = 0; i < 10; i++) { const x = i * 71 + Math.sin(fl * .7 + i) * 20; g.fillRect(x, H * .58 + ((i * 23) % 80), 2, 8 + (i % 3) * 4); } g.restore();
 }
 
@@ -526,7 +526,7 @@ export function drawStageOverlay() {
 export function drawAsh(front) {
   g.save(); g.imageSmoothingEnabled = false;
   for (const p of ASH) {
-    if ((p.y > FY) !== front) continue; // separar por delante/detrás del suelo
+    if ((p.y > FLOOR_Y) !== front) continue; // separar por delante/detrás del suelo
     const tw = 0.7 + 0.3 * Math.sin(fl * p.sp * 2 + p.ph);
     const s = Math.max(1, Math.round(p.size));
     g.globalAlpha = p.a * tw * (front ? 0.5 : 0.8);
@@ -541,7 +541,7 @@ export function drawFog() {
   g.save(); g.imageSmoothingEnabled = false;
   for (const p of FOG) {
     // Alpha basado en altura: más opaco cerca del suelo
-    const heightFactor = 1 - Math.max(0, (p.y - (FY - 20)) / 70);
+    const heightFactor = 1 - Math.max(0, (p.y - (FLOOR_Y - 20)) / 70);
     const tw = 0.6 + 0.4 * Math.sin(fl * p.sp + p.ph);
     const s = Math.max(4, Math.round(p.size));
     g.globalAlpha = p.a * tw * heightFactor;

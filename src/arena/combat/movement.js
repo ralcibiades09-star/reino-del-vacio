@@ -1,5 +1,5 @@
 /** Movimiento y máquinas de estado del jugador */
-import { W, FY, GR, clamp } from '../constants.js';
+import { W, FLOOR_Y, GR, clamp } from '../constants.js';
 import { CL, BUFK, TECHK, AT, SUPH, SUPL, CMB_MAX, winPose, atkFrame } from '../data.js';
 import { winFx, ghostTick, fxe, noise, beep } from '../fx.js';
 import { triggerStageReaction } from '../stage.js';
@@ -15,13 +15,13 @@ export function land(p) {
     p.landT = 0.14;  // 140ms de aterrizaje
   }
   if (p.st === 'launch') {
-    if (!p.bounced && vy < -190) { p.bounced = 1; p.vy = -vy * .26; p.y = .1; p.vx *= .6; fxe('dust', p.x, FY, 2); setShake(Math.max(shake, 5)); noise(.2, .1, 700); beep(120, 40, .15, 'square', .07); }
+    if (!p.bounced && vy < -190) { p.bounced = 1; p.vy = -vy * .26; p.y = .1; p.vx *= .6; fxe('dust', p.x, FLOOR_Y, 2); setShake(Math.max(shake, 5)); noise(.2, .1, 700); beep(120, 40, .15, 'square', .07); }
     else if (p.hp > 0 && TECHK.some(a => p.bf[a] > 0)) { p.st = 'getup'; p.t = 0; p.inv = .5; p.vx *= .3; p.bounced = 0; p.tcd = .8; techFx(p, 0); }
-    else { p.st = 'down'; p.t = 0; p.vx *= .4; p.bounced = 0; fxe('dust', p.x, FY, 1.4); setShake(Math.max(shake, 3)); }
+    else { p.st = 'down'; p.t = 0; p.vx *= .4; p.bounced = 0; fxe('dust', p.x, FLOOR_Y, 1.4); setShake(Math.max(shake, 3)); }
   } else if (p.st === 'ko') {
-    if (!p.bounced) { p.bounced = 1; p.vy = -vy * .3; p.y = .1; fxe('dust', p.x, FY, 2.4); setShake(8); noise(.3, .12, 600); } else fxe('dust', p.x, FY, 1.4);
-  } else if (p.st === 'bdash' || p.st === 'rcv') { p.st = 'idle'; p.vx *= .2; fxe('dust', p.x, FY, .8); }
-  else { if (p.st === 'jump' || p.st === 'ablock') p.st = 'idle'; if (p.st === 'atk') p.vx = 0; p.sqT = .1; fxe('dust', p.x, FY, .9); noise(.07, .03, 900); }
+    if (!p.bounced) { p.bounced = 1; p.vy = -vy * .3; p.y = .1; fxe('dust', p.x, FLOOR_Y, 2.4); setShake(8); noise(.3, .12, 600); } else fxe('dust', p.x, FLOOR_Y, 1.4);
+  } else if (p.st === 'bdash' || p.st === 'rcv') { p.st = 'idle'; p.vx *= .2; fxe('dust', p.x, FLOOR_Y, .8); }
+  else { if (p.st === 'jump' || p.st === 'ablock') p.st = 'idle'; if (p.st === 'atk') p.vx = 0; p.sqT = .1; fxe('dust', p.x, FLOOR_Y, .9); noise(.07, .03, 900); }
 }
 
 // ---- Update principal del jugador ----
@@ -94,7 +94,7 @@ export function upd(p, o, I, dt) {
         else if (p.bf.p > 0) startAtk(p, c.P[0], 'P', 0);
         else if (p.bf.k > 0) startAtk(p, c.K, 'K');
         else if (fr && p.dqT > 0) startDash(p);
-        else if (fr && p.bf.up > 0) { p.bf.up = 0; p.vy = 430; p.vx = ((I.r ? 1 : 0) - (I.l ? 1 : 0)) * c.spd * 1.2; p.y = .1; p.st = 'jump'; p.sx = 1.14; p.sy = .8; fxe('dust', p.x, FY, 1); beep(200, 520, .1, 'triangle', .04); }
+        else if (fr && p.bf.up > 0) { p.bf.up = 0; p.vy = 430; p.vx = ((I.r ? 1 : 0) - (I.l ? 1 : 0)) * c.spd * 1.2; p.y = .1; p.st = 'jump'; p.sx = 1.14; p.sy = .8; fxe('dust', p.x, FLOOR_Y, 1); beep(200, 520, .1, 'triangle', .04); }
         else if (fr && I.dn) { p.st = 'block'; p.vx = 0; }
         else if (fr) { const d = (I.r ? 1 : 0) - (I.l ? 1 : 0); p.vx += (d * c.spd - p.vx) * Math.min(1, dt * 18); p.st = d ? 'walk' : 'idle'; }
       } else if (fr && (p.bf.p > 0 || p.bf.k > 0) && !p.aired) { p.aired = 1; startAtk(p, c.A, 'A'); }
@@ -104,7 +104,7 @@ export function upd(p, o, I, dt) {
   // Estados con movimiento propio
   if (p.st === 'dash') { p.vx = p.dd * c.spd * 2.7 * Math.max(.3, 1 - p.t / .32); if (p.t > .3) p.st = 'idle'; }
   if (p.st === 'bdash') p.vx = p.dd * c.spd * 2.3 * Math.max(.3, 1 - p.t / .3);
-  if (p.st === 'walk' && Math.abs(p.vx) > 50) { p.wt -= dt; if (p.wt <= 0) { p.wt = .27; fxe('dust', p.x - Math.sign(p.vx) * 8, FY, .55); } }
+  if (p.st === 'walk' && Math.abs(p.vx) > 50) { p.wt -= dt; if (p.wt <= 0) { p.wt = .27; fxe('dust', p.x - Math.sign(p.vx) * 8, FLOOR_Y, .55); } }
 
   // Ataques
   if (p.st === 'atk') { const k = p.atk, m = k.m; k.t += dt;
@@ -114,18 +114,18 @@ export function upd(p, o, I, dt) {
         while (k.n <= idx) {
           const first = k.n === 0, last = k.n === 5; k.n++;
           if (first) {
-            if (p.cls === 'archer') fxe('beam', p.x + p.face * 30, FY - p.y - 50, 560, p.cls, p.face);
-            else fxe('twist', inR(p, o, m.r, true) ? o.x : p.x + p.face * 120, FY, 150, p.cls);
+            if (p.cls === 'archer') fxe('beam', p.x + p.face * 30, FLOOR_Y - p.y - 50, 560, p.cls, p.face);
+            else fxe('twist', inR(p, o, m.r, true) ? o.x : p.x + p.face * 120, FLOOR_Y, 150, p.cls);
             setShake(Math.max(shake, 8)); beep(70, 500, .5, 'sawtooth', .08);
           }
-          if (inR(p, o, m.r, true)) { hurt(o, p.x, p, last ? { ...SUPL, d: m.hd } : { ...SUPH, d: m.hd }, 'U'); if (last) { fxe('boom', o.x, FY - o.y - 40, 3, p.cls); fxe('ring', o.x, FY + 2, 200, p.cls); setFlash(.7); } }
-          else if (last) { fxe('boom', p.x + p.face * (p.cls === 'archer' ? 400 : 130), FY - 40, 2, p.cls); }
+          if (inR(p, o, m.r, true)) { hurt(o, p.x, p, last ? { ...SUPL, d: m.hd } : { ...SUPH, d: m.hd }, 'U'); if (last) { fxe('boom', o.x, FLOOR_Y - o.y - 40, 3, p.cls); fxe('ring', o.x, FLOOR_Y + 2, 200, p.cls); setFlash(.7); } }
+          else if (last) { fxe('boom', p.x + p.face * (p.cls === 'archer' ? 400 : 130), FLOOR_Y - 40, 2, p.cls); }
         }
       }
     } else {
-      if (m.up && !k.up && k.t >= m.su) { k.up = 1; p.vy = m.up; p.y = Math.max(p.y, .1); p.vx = p.face * (m.vx || 0); fxe('dust', p.x, FY, 1.2); }
+      if (m.up && !k.up && k.t >= m.su) { k.up = 1; p.vy = m.up; p.y = Math.max(p.y, .1); p.vx = p.face * (m.vx || 0); fxe('dust', p.x, FLOOR_Y, 1.2); }
       if (!k.lg && k.t >= m.su && m.ar) { k.lg = 1; shoot(p, m, k); }
-      if (!k.lg && k.t >= m.su) { k.lg = 1; if (p.y <= 0 && m.lg) p.vx = p.face * m.lg; if (p.y <= 0) fxe('dust', p.x - p.face * 10, FY, .6); if (m.lash) fxe('lash', p.x + p.face * 18, FY - p.y - 32, m.r, p.cls, p.face); else fxe('slash', p.x + p.face * 10, FY - p.y - 44, Math.round(m.r * .8) + 1000 * ((k.type === 'P' && k.ci < 2) ? k.ci : k.type === 'A' ? 0 : 2), p.cls, p.face); }
+      if (!k.lg && k.t >= m.su) { k.lg = 1; if (p.y <= 0 && m.lg) p.vx = p.face * m.lg; if (p.y <= 0) fxe('dust', p.x - p.face * 10, FLOOR_Y, .6); if (m.lash) fxe('lash', p.x + p.face * 18, FLOOR_Y - p.y - 32, m.r, p.cls, p.face); else fxe('slash', p.x + p.face * 10, FLOOR_Y - p.y - 44, Math.round(m.r * .8) + 1000 * ((k.type === 'P' && k.ci < 2) ? k.ci : k.type === 'A' ? 0 : 2), p.cls, p.face); }
       if (!m.ar && !k.hit && k.t >= m.su && k.t < m.su + m.ac && inR(p, o, m.r, false)) { const r = hurt(o, p.x, p, m, k.type); if (r) k.hit = 1; }
     }
     if (k.t >= k.tot) { p.st = p.y > 0 ? 'jump' : 'idle'; p.atk = null; }

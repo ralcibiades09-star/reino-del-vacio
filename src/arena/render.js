@@ -1,5 +1,5 @@
 /** Renderizado completo del arena */
-import { W, H, FY, PX, g, clamp, rnd, TOUCH } from './constants.js';
+import { W, H, FLOOR_Y, PX, g, clamp, rnd, TOUCH } from './constants.js';
 import { CL, PAL } from './data.js';
 import { drawStageOverlay, drawAmbient, drawStageTitle, drawBgParallax, drawAsh, drawFog, drawAmbientTint, updateBgParallax } from './stage.js';
 import { cam } from './camera.js';
@@ -37,7 +37,7 @@ export function draw() {
     const hw = Math.round((26 + Math.min(10, Math.abs(p.vs || 0) / 30)) * (1 - Math.min(.5, p.y / 200)) / 2) * 2,
       cx = Math.round((p.x - Math.sign(p.vs || 0) * Math.min(8, Math.abs(p.vs || 0) / 40)) / 2) * 2;
     g.fillStyle = '#000'; g.globalAlpha = .45;
-    for (let j = -2; j <= 2; j++) { const w2 = Math.round(hw * Math.sqrt(1 - (j * j) / 7.5) / 2) * 2; g.fillRect(cx - w2, FY + 2 + j * 2, w2 * 2, 2); } g.globalAlpha = 1;
+    for (let j = -2; j <= 2; j++) { const w2 = Math.round(hw * Math.sqrt(1 - (j * j) / 7.5) / 2) * 2; g.fillRect(cx - w2, FLOOR_Y + 2 + j * 2, w2 * 2, 2); } g.globalAlpha = 1;
   });
 
   GH.forEach(drawGH);
@@ -49,7 +49,7 @@ export function draw() {
 
   pl.forEach(p => {
     if (p.spT > 0 && p.spn) {
-      const y = FY - p.y - 118 - (1 - Math.min(1, p.spT)) * 16;
+      const y = FLOOR_Y - p.y - 118 - (1 - Math.min(1, p.spT)) * 16;
       g.globalAlpha = Math.min(1, p.spT * 4);
       T(p.spn, clamp(p.x, 62, W - 62), y, 8, p.spc || '#fff');
       g.globalAlpha = 1;

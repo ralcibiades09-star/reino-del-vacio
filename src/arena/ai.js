@@ -1,6 +1,6 @@
 /** Inteligencia artificial del CPU — 3 niveles de dificultad */
 import { CL } from './data.js';
-import { rnd, FY } from './constants.js';
+import { rnd, FLOOR_Y } from './constants.js';
 import { inR } from './combat/damage.js';
 import { w, PR } from './state.js';
 

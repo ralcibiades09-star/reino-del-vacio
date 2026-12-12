@@ -1,5 +1,5 @@
 /** Efectos pixel-art (cuadrados 2px), partículas, post-imágenes y sonido */
-import { W, H, FY, PX, clamp, rnd, g } from './constants.js';
+import { W, H, FLOOR_Y, PX, clamp, rnd, g } from './constants.js';
 import { PAL, HITP, FD, STAGE_REACT, AT, CL } from './data.js';
 import { triggerStageReaction } from './stage.js';
 import { net, EV, shake, flash, setShake, setFlash } from './state.js';
@@ -217,7 +217,7 @@ export function drawFX(f) {
 export function fxUpd(dt) {
   for (let i = FX.length - 1; i >= 0; i--) { const f = FX[i]; f.t += dt; if (f.t >= FD[f.k]) FX.splice(i, 1); }
   for (let i = IFL.length - 1; i >= 0; i--) { const f = IFL[i]; f.t += dt; if (f.t >= 0.22) IFL.splice(i, 1); }
-  for (let i = SP.length - 1; i >= 0; i--) { const s = SP[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += (s.g || 500) * dt; s.l -= dt; if (s.y > FY + 4) { s.y = FY + 4; s.vy = 0; s.vx *= .5; } if (s.l <= 0) SP.splice(i, 1); }
+  for (let i = SP.length - 1; i >= 0; i--) { const s = SP[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += (s.g || 500) * dt; s.l -= dt; if (s.y > FLOOR_Y + 4) { s.y = FLOOR_Y + 4; s.vy = 0; s.vx *= .5; } if (s.l <= 0) SP.splice(i, 1); }
   for (let i = GH.length - 1; i >= 0; i--) { GH[i].t += dt; if (GH[i].t > .24) GH.splice(i, 1); }
   setShake(Math.max(0, shake - 34 * dt));
   setFlash(Math.max(0, flash - 3.2 * dt));
@@ -257,11 +257,11 @@ export function winFx(p, dt) {
   const V = CL[p.cls].V, pal = PAL[p.cls];
   p.wfx = (p.wfx || 0) - dt; if (p.wfx > 0) return;
   p.wfx = V.fx === 'void' ? .07 : .09;
-  const x = p.x + rnd(-22, 22), y = FY - p.y - rnd(4, 70);
-  if (V.fx === 'void') floaters(p.x + rnd(-16, 16), FY - p.y - 2, pal[rnd(1, 3) | 0], 2);
+  const x = p.x + rnd(-22, 22), y = FLOOR_Y - p.y - rnd(4, 70);
+  if (V.fx === 'void') floaters(p.x + rnd(-16, 16), FLOOR_Y - p.y - 2, pal[rnd(1, 3) | 0], 2);
   else if (V.fx === 'stars') floaters(x, y, Math.random() < .5 ? '#fff' : pal[2], 2);
   else {
-    const q = { x: p.x + rnd(-40, 40), y: FY - p.y - 110, vx: rnd(-30, 30), vy: rnd(20, 50), l: rnd(.7, 1.2), c: pal[1 + (Math.random() * 3 | 0)], g: -10 };
+    const q = { x: p.x + rnd(-40, 40), y: FLOOR_Y - p.y - 110, vx: rnd(-30, 30), vy: rnd(20, 50), l: rnd(.7, 1.2), c: pal[1 + (Math.random() * 3 | 0)], g: -10 };
     SP.push(q);
     if (net && net.host && net.go) EV.push(['v', q.x, q.y, q.c, 0, q.vx, q.vy, q.g]);
   }

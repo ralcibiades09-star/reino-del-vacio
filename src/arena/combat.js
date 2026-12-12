@@ -4,7 +4,7 @@ export * from './combat/damage.js';
 export * from './combat/movement.js';
 export { aiIn } from './ai.js';
 
-import { W, FY, clamp } from './constants.js';
+import { W, FLOOR_Y, clamp } from './constants.js';
 import { pl, PR, w, rn, setRn, getIn, startRound, endRound } from './state.js';
 import { upd } from './combat/movement.js';
 import { hurt } from './combat/damage.js';
@@ -26,10 +26,10 @@ export function step(dt) {
   for (let i = PR.length - 1; i >= 0; i--) {
     const q = PR[i], t = q.o === a ? b : a;
     q.x += q.vx * dt; q.y += (q.vy || 0) * dt; projFx(q, dt);
-    if (!['ko', 'down', 'getup'].includes(t.st) && t.inv <= 0 && Math.abs(t.x - q.x) < 22 && Math.abs(q.y - (FY - t.y - 45)) < 48 && w.ph === 'fight') {
+    if (!['ko', 'down', 'getup'].includes(t.st) && t.inv <= 0 && Math.abs(t.x - q.x) < 22 && Math.abs(q.y - (FLOOR_Y - t.y - 45)) < 48 && w.ph === 'fight') {
       const r = hurt(t, q.x - Math.sign(q.vx) * 20, q.o, q.m, q.t);
       if (r) { if (q.k && q.o.atk === q.k) q.k.hit = 1; PR.splice(i, 1); }
-    } else if (q.x < -80 || q.x > W + 80 || q.y > FY + 10) PR.splice(i, 1);
+    } else if (q.x < -80 || q.x > W + 80 || q.y > FLOOR_Y + 10) PR.splice(i, 1);
   }
 
   // Contador de combos: termina cuando el rival se recupera o cae al suelo

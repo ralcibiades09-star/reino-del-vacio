@@ -1,5 +1,5 @@
 /** Sistema online: WebSocket, lobby, snapshots (el anfitrión simula, el invitado interpola) */
-import { W, H, FY, clamp, rnd, $ } from './constants.js';
+import { W, H, FLOOR_Y, clamp, rnd, $ } from './constants.js';
 import { CL, AT, LBK } from './data.js';
 import { STAGES } from './stageData.js';
 import { stageIdx, setStage } from './stage.js';

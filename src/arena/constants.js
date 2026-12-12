@@ -1,7 +1,7 @@
 /** Constantes globales del arena */
 export const W = 640;
 export const H = 360;
-export const FY = 322;
+export const FLOOR_Y = 322;
 export const GR = 1050;
 export const PX = 2;
 export const SUPF = .8; // duración del congelado del súper (100 de energía)

@@ -6,7 +6,7 @@ import { loadSettings, showToast, startTutorial, shouldShowTutorial, createSetti
 import { makeControls } from '../../controls.js';
 
 // ---- Submódulos del arena ----
-import { W, H, FY, GR, cv, g, DPR, Z, OX, OY, SUPF, clamp, rnd, $, TOUCH, setDPR, setZ, setOX, setOY } from './constants.js';
+import { W, H, FLOOR_Y, GR, cv, g, DPR, Z, OX, OY, SUPF, clamp, rnd, $, TOUCH, setDPR, setZ, setOX, setOY } from './constants.js';
 import { CL, PAL, AT, loaded, BASH, AMMAX, AMCD, QCF, DPM, SUPH, SUPL, FD, STAGE_REACT, TECHK, BUFK, winPose, atkFrame, mot, LBK } from './data.js';
 import { stageDef, setStageBg, updateStageBg, resetAmbient, setStage, buildStageUI, pushAmbient, triggerStageReaction, updateStage, drawStageOverlay, drawAmbient, drawStageTitle, stageIdx, stageAuto, stageFocus, stageToast, stageRounds, AMB, stageFx } from './stage.js';
 import { STAGES } from './stageData.js';

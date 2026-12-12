@@ -1,5 +1,5 @@
 /** Helpers de renderizado (separados para evitar ciclos) */
-import { W, H, FY, DPR, Z, OX, OY, cv, g, PX, clamp, rnd, TOUCH } from './constants.js';
+import { W, H, FLOOR_Y, DPR, Z, OX, OY, cv, g, PX, clamp, rnd, TOUCH } from './constants.js';
 import { CL, PAL, HITP, AT, AMMAX, AMCD } from './data.js';
 import { pl, PR, w, shake, flash, hs, fl, net } from './state.js';
 import { silh } from './fx.js';
@@ -21,7 +21,7 @@ export function quoteOf() { const q = w.q; if (!q || !pl[q.i]) return null; cons
 // ---- Draw functions ----
 export function drawAura(p) {
   const k = p.atk; if (!k || k.type !== 'U' || k.t >= k.m.su + .1) return; const pal = PAL[p.cls], t = k.t;
-  for (let i = 0; i < 14; i++) { const bx = p.x - 24 + i * 3.7 + Math.sin(t * 14 + i) * 3, len = 26 + 22 * Math.abs(Math.sin(t * 17 + i * 1.3)), bot = FY - p.y - (i % 3) * 3; for (let y = 0; y < len; y += PX) { const q = y / len; g.fillStyle = pal[Math.min(4, (q * 4.4) | 0)]; g.fillRect(Math.round(bx / PX) * PX, Math.round((bot - y) / PX) * PX, PX * (q < .6 ? 2 : 1), PX); } }
+  for (let i = 0; i < 14; i++) { const bx = p.x - 24 + i * 3.7 + Math.sin(t * 14 + i) * 3, len = 26 + 22 * Math.abs(Math.sin(t * 17 + i * 1.3)), bot = FLOOR_Y - p.y - (i % 3) * 3; for (let y = 0; y < len; y += PX) { const q = y / len; g.fillStyle = pal[Math.min(4, (q * 4.4) | 0)]; g.fillRect(Math.round(bx / PX) * PX, Math.round((bot - y) / PX) * PX, PX * (q < .6 ? 2 : 1), PX); } }
 }
 
 export function drawP(p) {
@@ -60,7 +60,7 @@ export function drawP(p) {
   const shadowScale = p.y > 0 ? Math.max(0.25, 1 - p.y * 0.001) : 1;
   const shadowWidth = Math.round(f.w * s * 0.6 * shadowScale * sx);
   const shadowHeight = Math.round(f.h * s * 0.15 * shadowScale);
-  g.save(); g.globalAlpha = shadowAlpha; g.fillStyle = '#000000'; g.beginPath(); g.ellipse(Math.round(p.x / 2) * 2 + jx, FY + 2 + jy, shadowWidth, shadowHeight, 0, 0, Math.PI * 2); g.fill(); g.restore();
+  g.save(); g.globalAlpha = shadowAlpha; g.fillStyle = '#000000'; g.beginPath(); g.ellipse(Math.round(p.x / 2) * 2 + jx, FLOOR_Y + 2 + jy, shadowWidth, shadowHeight, 0, 0, Math.PI * 2); g.fill(); g.restore();
 
   // Tinte ambiental oscuro sutil para integrar al personaje con el fondo del Vacío
   const voidTint = g.createLinearGradient(0, -f.h * s, 0, f.h * s);
@@ -69,7 +69,7 @@ export function drawP(p) {
 
   g.save();
   g.imageSmoothingEnabled = false;
-  g.translate(Math.round(p.x / 2) * 2 + jx, Math.round((FY - p.y + brY) / 2) * 2 + jy);
+  g.translate(Math.round(p.x / 2) * 2 + jx, Math.round((FLOOR_Y - p.y + brY) / 2) * 2 + jy);
   g.scale(p.face * sx * (1 + br), sy * (1 + br));
   if (lean) g.rotate(lean);
   if (Math.abs(p.rot) > .7) g.rotate(-Math.PI / 2);
@@ -106,13 +106,13 @@ export function drawP(p) {
 
   g.restore();
 
-  if (p.st === 'block' || p.st === 'ablock') { g.save(); g.globalAlpha = .45; g.fillStyle = '#7fc8ff'; g.strokeStyle = '#fff'; g.beginPath(); g.ellipse(p.x + p.face * 26, FY - p.y - 40, 10, 34, 0, 0, 6.3); g.fill(); g.stroke(); g.restore(); }
+  if (p.st === 'block' || p.st === 'ablock') { g.save(); g.globalAlpha = .45; g.fillStyle = '#7fc8ff'; g.strokeStyle = '#fff'; g.beginPath(); g.ellipse(p.x + p.face * 26, FLOOR_Y - p.y - 40, 10, 34, 0, 0, 6.3); g.fill(); g.stroke(); g.restore(); }
   drawAura(p);
 }
 
 export function drawGH(q) {
   const A = AT[q.cls], fa = A.meta[q.anim], f = fa[q.fi % fa.length], s = CL[q.cls].sc;
-  g.save(); g.globalAlpha = .55 * (1 - q.t / .24); g.translate(Math.round(q.x / 2) * 2, Math.round((FY - q.y) / 2) * 2); g.scale(q.face, 1);
+  g.save(); g.globalAlpha = .55 * (1 - q.t / .24); g.translate(Math.round(q.x / 2) * 2, Math.round((FLOOR_Y - q.y) / 2) * 2); g.scale(q.face, 1);
   g.drawImage(silh(q.cls, q.anim, q.fi % fa.length, PAL[q.cls][2]), -f.ax * s, -f.ay * s, f.w * s, f.h * s); g.restore();
 }
 
@@ -166,7 +166,7 @@ export function hud() {
 }
 
 export function drawSup() {
-  const s = w.sup, p = pl[s.i], cx = p.x, cy = FY - p.y - 50;
+  const s = w.sup, p = pl[s.i], cx = p.x, cy = FLOOR_Y - p.y - 50;
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#d4141e'; g.fillRect(0, 0, cv.width, cv.height); g.restore();
   g.fillStyle = '#8a0a12'; for (let i = 0; i < 34; i++) { const a = i / 34 * 6.283 + hr(i, 1) * .12, r0 = 40 + hr(i, 2) * 60; g.save(); g.translate(cx, cy); g.rotate(a); g.fillRect(r0, -1, 400, 2 + hr(i, 3) * 4 | 0); g.restore(); }
   g.fillStyle = '#ff5a3a'; for (let i = 0; i < 20; i++) { const a = i / 20 * 6.283 + .15; g.save(); g.translate(cx, cy); g.rotate(a); g.fillRect(70 + hr(i, 5) * 90, -1, 40 + hr(i, 6) * 120, 2); g.restore(); }
@@ -180,7 +180,7 @@ export function drawBanner() {
 
 export function drawQuote() {
   const t = quoteOf(); if (!t || w.t < .8) return; const p = pl[w.q.i], L = wrap(t, 22), bw = Math.max(...L.map(x => x.length)) * 8 + 16, bh = L.length * 13 + 10, u = Math.min(1, (w.t - .8) * 5);
-  g.save(); g.globalAlpha = u; const x = clamp(p.x, bw / 2 + 4, W - bw / 2 - 4), y = FY - p.y - 132 - bh + (1 - u) * 8;
+  g.save(); g.globalAlpha = u; const x = clamp(p.x, bw / 2 + 4, W - bw / 2 - 4), y = FLOOR_Y - p.y - 132 - bh + (1 - u) * 8;
   const col = CL[p.cls].col; g.fillStyle = '#000'; g.fillRect(x - bw / 2 - 3, y - 3, bw + 6, bh + 6); g.fillStyle = col; g.fillRect(x - bw / 2 - 1, y - 1, bw + 2, bh + 2); g.fillStyle = '#120c22ee'; g.fillRect(x - bw / 2, y, bw, bh);
   g.fillStyle = col; g.fillRect(p.x - 3, y + bh + 1, 6, 3); g.fillStyle = '#000'; g.fillRect(p.x - 1, y + bh + 4, 2, 2);
   L.forEach((l, i) => { g.font = "8px 'Press Start 2P',monospace"; g.textAlign = 'center'; g.fillStyle = '#000'; g.fillText(l, x + 1, y + 15 + i * 13); g.fillStyle = '#fff'; g.fillText(l, x, y + 14 + i * 13); }); g.restore();

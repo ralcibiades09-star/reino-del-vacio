@@ -1,5 +1,5 @@
 /** Estado global del arena y flujo de partida */
-import { W, FY, $, TOUCH } from './constants.js';
+import { W, FLOOR_Y, $, TOUCH } from './constants.js';
 import { CL, PAL } from './data.js';
 import { audio, MUSIC, SFX } from '../shared/audio.js';
 import { makeControls } from '../../controls.js';
@@ -180,8 +180,8 @@ export function endRound(win) {
     if (p.hp > 0 && win !== 2 && i === win && p.st !== 'atk') {
       p.st = 'win'; p.vx = 0; p.t = 0; p.wfx = 0;
       if (p.y <= 0) { p.vy = 230; p.y = .1; }
-      fxe('ring', p.x, FY + 2, 110, p.cls);
-      spark(p.x, FY - p.y - 40, PAL[p.cls][2], 10);
+      fxe('ring', p.x, FLOOR_Y + 2, 110, p.cls);
+      spark(p.x, FLOOR_Y - p.y - 40, PAL[p.cls][2], 10);
       beep(440, 880, .25, 'triangle', .06);
     }
   });

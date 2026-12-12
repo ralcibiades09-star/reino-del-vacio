@@ -1,5 +1,5 @@
 /** Sistema de daño: hitboxes, guard break, knockback, combo scaling */
-import { W, FY, clamp, rnd } from '../constants.js';
+import { W, FLOOR_Y, clamp, rnd } from '../constants.js';
 import { PAL, HITP, SUPH, SUPL, CMB_MAX } from '../data.js';
 import { triggerStageReaction } from '../stage.js';
 import { fxe, spark, noise, beep, addImpactFlash } from '../fx.js';
@@ -18,8 +18,8 @@ export function gbreak(o, dir, own) {
   o.hurtType = 'heavy';
   if (o.y > 0) { o.vy = 120; o.bounced = 0; o.st = 'launch'; }
   o.spn = 'GUARD BREAK'; o.spT = 1.3; o.spc = '#ff6a6a';
-  const hy = FY - o.y - 46;
-  fxe('hit', o.x, hy, 3, 0, -dir); fxe('ring', o.x, FY + 2, 120, own.cls);
+  const hy = FLOOR_Y - o.y - 46;
+  fxe('hit', o.x, hy, 3, 0, -dir); fxe('ring', o.x, FLOOR_Y + 2, 120, own.cls);
   // Guard break: efecto parry intenso + daño
   fxe('parrySpark', o.x - dir * 16, hy, 2, 0, -dir);
   spark(o.x, hy, '#7fc8ff', 14); spark(o.x, hy, '#ffffff', 8);
@@ -44,7 +44,7 @@ export function hurt(o, ax, own, m, type) {
   if (!blk && !sup) own.m = Math.min(100, own.m + d * 2.5);
 
   const dir = Math.sign(o.x - ax) || own.face,
-    hy = FY - o.y - 46 + rnd(-8, 8), hx = o.x - dir * 12,
+    hy = FLOOR_Y - o.y - 46 + rnd(-8, 8), hx = o.x - dir * 12,
     big = m.lau || m.big ? 1 : 0;
 
   if (blk) {
@@ -69,7 +69,7 @@ export function hurt(o, ax, own, m, type) {
     o.spn = 'LÍMITE'; o.spT = 1; o.spc = '#ffd86b';
     fxe('hit', hx, hy, 2, 0, -dir); spark(hx, hy, '#ffd86b', 8);
     beep(150, 300, .2, 'square', .08); setShake(Math.max(shake, 6));
-    if (o.hp <= 0) { o.st = 'ko'; o.t = 0; o.vy = 300; o.vx = dir * (sup ? 330 : 250); o.y = Math.max(o.y, .1); o.bounced = 0; setHs(.32); setShake(13); setFlash(.85); setTs(.3); setTsT(1); fxe('boom', o.x, FY - o.y - 40, 2, own.cls); fxe('ring', o.x, FY + 2, 130, own.cls); beep(110, 30, .7, 'sawtooth', .12); noise(.7, .14, 2500); }
+    if (o.hp <= 0) { o.st = 'ko'; o.t = 0; o.vy = 300; o.vx = dir * (sup ? 330 : 250); o.y = Math.max(o.y, .1); o.bounced = 0; setHs(.32); setShake(13); setFlash(.85); setTs(.3); setTsT(1); fxe('boom', o.x, FLOOR_Y - o.y - 40, 2, own.cls); fxe('ring', o.x, FLOOR_Y + 2, 130, own.cls); beep(110, 30, .7, 'sawtooth', .12); noise(.7, .14, 2500); }
     return 1;
   }
   own.cmb++; own.cmbT = 1;
@@ -116,7 +116,7 @@ export function hurt(o, ax, own, m, type) {
   if (o.hp <= 0) {
     o.st = 'ko'; o.t = 0; o.vy = 300; o.vx = dir * (sup ? 330 : 250); o.y = Math.max(o.y, .1); o.bounced = 0;
     setHs(.32); setShake(13); setFlash(.85); setTs(.3); setTsT(1);
-    fxe('boom', o.x, FY - o.y - 40, 2, own.cls); fxe('ring', o.x, FY + 2, 130, own.cls);
+    fxe('boom', o.x, FLOOR_Y - o.y - 40, 2, own.cls); fxe('ring', o.x, FLOOR_Y + 2, 130, own.cls);
     beep(110, 30, .7, 'sawtooth', .12); noise(.7, .14, 2500);
   }
   return 1;
