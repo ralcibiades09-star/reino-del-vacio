@@ -79,36 +79,6 @@ export function createControlScheme(id, title, actions, defaults, options = {}) 
   });
 }
 
-// Acciones estándar RPG
-export const RPG_ACTIONS = [
-  { id: 'up', label: 'Mover arriba', group: 'MOVIMIENTO' },
-  { id: 'down', label: 'Mover abajo', group: 'MOVIMIENTO' },
-  { id: 'left', label: 'Mover izquierda', group: 'MOVIMIENTO' },
-  { id: 'right', label: 'Mover derecha', group: 'MOVIMIENTO' },
-  { id: 'run', label: 'Correr', group: 'MOVIMIENTO' },
-  { id: 'jump', label: 'Saltar', group: 'MOVIMIENTO' },
-  { id: 'dodge', label: 'Esquivar', group: 'MOVIMIENTO' },
-  { id: 'attack', label: 'Atacar (combo)', group: 'COMBATE' },
-  { id: 'kick', label: 'Patada (espadachín)', group: 'COMBATE' },
-  { id: 'counter', label: 'Contraataque', group: 'COMBATE' },
-  { id: 'sk1', label: 'Habilidad 1', group: 'HABILIDADES' },
-  { id: 'sk2', label: 'Habilidad 2', group: 'HABILIDADES' },
-  { id: 'sk3', label: 'Habilidad 3', group: 'HABILIDADES' },
-  { id: 'sk4', label: 'Habilidad 4', group: 'HABILIDADES' },
-  { id: 'ult', label: 'Habilidad definitiva', group: 'HABILIDADES' },
-  { id: 'chat', label: 'Abrir chat', group: 'INTERFAZ' },
-  { id: 'help', label: 'Mostrar / ocultar ayuda', group: 'INTERFAZ' },
-  { id: 'mute', label: 'Sonido on / off', group: 'INTERFAZ' },
-  { id: 'controls', label: 'Menú de controles', group: 'INTERFAZ' },
-];
-
-export const RPG_DEFAULTS = {
-  up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'],
-  run: ['ShiftLeft', 'ShiftRight'], jump: ['KeyK'], dodge: ['Space'], attack: ['KeyJ'], kick: ['KeyL'], counter: ['KeyU'],
-  sk1: ['Digit1', 'Numpad1'], sk2: ['Digit2', 'Numpad2'], sk3: ['Digit3', 'Numpad3'], sk4: ['Digit4', 'Numpad4'], ult: ['KeyR'],
-  chat: ['Enter'], help: ['KeyH'], mute: ['KeyM'], controls: ['KeyC'],
-};
-
 // Acciones estándar Arena
 export const ARENA_ACTIONS = [
   { id: 'l', label: 'Mover izquierda', group: 'MOVIMIENTO' },

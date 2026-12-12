@@ -53,8 +53,6 @@ body{background:transparent}
 <div id="bg-particles"></div>
 <div><h1>REINO DEL VACÍO</h1><div class="sub">Elige cómo quieres jugar</div></div>
 <div class="row">
-  <a class="mode" id="rpg" href="rpg.html"><canvas id="c1" width="320" height="160"></canvas>
-    <h2>RPG</h2><p>Mundo abierto 2D · 256×256 tiles<br>Explora, combate slimes<br>hasta 16 jugadores online</p><span class="go">JUGAR ▶</span></a>
   <a class="mode fight" id="vs" href="pelea.html"><canvas id="c2" width="320" height="160"></canvas>
     <h2>1 vs 1</h2><p>Arena estilo arcade · 4 personajes<br>Vs CPU, 2 jugadores locales<br>o online con salas</p><span class="go">PELEAR ▶</span></a>
 </div>
@@ -66,7 +64,6 @@ import { SFX } from './src/shared/audio.js';
 // conserva ?server=… al cambiar de modo
 const q = location.search;
 if (q) {
-  document.getElementById('rpg').href += q;
   document.getElementById('vs').href += q;
 }
 
@@ -120,22 +117,14 @@ async function initPreviews() {
       ctx.drawImage(atlas.img, f.x, f.y, f.w, f.h, -f.ax * s, -f.ay * s, f.w * s, f.h * s);
       ctx.restore();
     };
-    const a = document.getElementById('c1').getContext('2d');
     const b = document.getElementById('c2').getContext('2d');
-    // Fondos de preview
-    const drawPreviewBg = (ctx, w, h, isArena) => {
-      const gr = ctx.createLinearGradient(0, 0, 0, h);
-      gr.addColorStop(0, '#0a0520'); gr.addColorStop(0.6, '#2a1458'); gr.addColorStop(1, '#1a0f3a');
-      ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
-      if (isArena) {
-        ctx.fillStyle = '#0d0720'; ctx.fillRect(0, h - 40, w, 40);
-        ctx.strokeStyle = '#5b3fb0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, h - 40); ctx.lineTo(w, h - 40); ctx.stroke();
-      }
-    };
-    drawPreviewBg(a, 320, 160, false);
-    drawPreviewBg(b, 320, 160, true);
+    // Fondo de preview Arena
+    const gr = b.createLinearGradient(0, 0, 0, 160);
+    gr.addColorStop(0, '#0a0520'); gr.addColorStop(0.6, '#2a1458'); gr.addColorStop(1, '#1a0f3a');
+    b.fillStyle = gr; b.fillRect(0, 0, 320, 160);
+    b.fillStyle = '#0d0720'; b.fillRect(0, 120, 320, 40);
+    b.strokeStyle = '#5b3fb0'; b.lineWidth = 1; b.beginPath(); b.moveTo(0, 120); b.lineTo(320, 120); b.stroke();
     // Sprites
-    put(a, S, 90, 130, 1.2); put(a, A, 230, 130, 1.0);
     put(b, S, 100, 130, 1.2); put(b, A, 220, 130, 1.0, true);
     // Texto VS
     b.fillStyle = '#ffd86b'; b.font = "18px 'Press Start 2P',monospace"; b.textAlign = 'center';

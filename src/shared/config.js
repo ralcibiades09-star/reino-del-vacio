@@ -6,8 +6,6 @@ export const CONFIG = {
     LOGICAL_H: 360,
     ARENA_W: 640,
     ARENA_H: 360,
-    RPG_VIEW_W: 640,
-    RPG_VIEW_H: 360,
     MAX_DPR: 2,
     ZOOM_BASE: 3,
   },
@@ -17,14 +15,6 @@ export const CONFIG = {
     GRAVITY: 1050,
     GROUND_Y: 322,
     TILE_SIZE: 32,
-  },
-
-  // Mapa RPG
-  MAP: {
-    WIDTH: 256,
-    HEIGHT: 256,
-    CHUNK_SIZE: 8,
-    MAX_CHUNKS: 140,
   },
 
   // Jugador

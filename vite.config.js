@@ -11,7 +11,6 @@ export default defineConfig({
     rollupOptions: {
       input: {
         index: resolve(__dirname, 'index.html'),
-        rpg: resolve(__dirname, 'rpg.html'),
         pelea: resolve(__dirname, 'pelea.html'),
       },
     },

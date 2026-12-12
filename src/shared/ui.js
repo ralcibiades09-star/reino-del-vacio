@@ -336,13 +336,6 @@ function bindSettingInputs(container) {
 
 // ---- Tutorial System ----
 const TUTORIAL_KEY = 'rdv-tutorial-completed';
-const TUTORIAL_STEPS_RPG = [
-  { id: 'move', text: 'Usa <b>WASD / Flechas</b> para moverte. <b>SHIFT</b> para correr.', target: '#game', pos: 'center' },
-  { id: 'attack', text: '<b>J / Clic</b> ataca (combo de 2 golpes). <b>K</b> salta, <b>J</b> en el aire = ataque aéreo.', target: '#game', pos: 'center' },
-  { id: 'skills', text: '<b>1-4</b> habilidades, <b>R</b> definitiva. <b>U</b> contraataque, <b>Espacio</b> esquiva.', target: '#hotbar', pos: 'left' },
-  { id: 'map', text: 'Explora el mundo. Minimapa (esquina sup. der.) muestra jugadores y slimes.', target: '#minimap', pos: 'left' },
-  { id: 'chat', text: '<b>ENTER</b> abre chat. <b>H</b> ayuda, <b>M</b> sonido, <b>⌨</b> controles.', target: '#chat', pos: 'right' },
-];
 
 const TUTORIAL_STEPS_ARENA = [
   { id: 'move', text: '<b>J1: A/D</b> mover, <b>W</b> saltar, <b>S</b> bloquear. <b>J2: ←/→</b> mover, <b>↑</b> saltar, <b>↓</b> bloquear.', target: '#c', pos: 'center' },
@@ -364,7 +357,7 @@ export function markTutorialComplete(mode) {
 }
 
 export function startTutorial(mode, onComplete) {
-  const steps = mode === 'arena' ? TUTORIAL_STEPS_ARENA : TUTORIAL_STEPS_RPG;
+  const steps = TUTORIAL_STEPS_ARENA;
   let currentStep = 0;
 
   const overlay = document.createElement('div');

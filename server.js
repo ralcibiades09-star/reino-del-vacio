@@ -45,8 +45,6 @@ const ROUTE_MAP = {
   '/index.html': 'index.html',
   '/pelea': 'pelea.html',
   '/pelea.html': 'pelea.html',
-  '/rpg': 'rpg.html',
-  '/rpg.html': 'rpg.html',
 };
 
 const server = http.createServer((req, res) => {
