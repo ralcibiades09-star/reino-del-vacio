@@ -1,20 +1,35 @@
 /** Renderizado completo del arena */
 import { W, H, FY, PX, g, clamp, rnd, TOUCH } from './constants.js';
 import { CL, PAL } from './data.js';
-import { drawStageOverlay, drawAmbient, drawStageTitle } from './stage.js';
+import { drawStageOverlay, drawAmbient, drawStageTitle, drawBgParallax, drawAsh, drawFog, drawAmbientTint, updateBgParallax } from './stage.js';
 import { cam } from './camera.js';
 import { pl, PR, FX, GH, SP, IFL, w, shake, flash, net } from './state.js';
 import { T, TXB, quoteOf, drawP, drawGH, drawPR, drawFX, portrait, hud, drawSup, drawBanner, drawQuote, drawFill } from './renderHelpers.js';
 
 // ---- Draw loop principal ----
 export function draw() {
-  drawFill(); g.save(); if (shake > 0) g.translate(rnd(-shake, shake) | 0, rnd(-shake, shake) | 0);
+  drawFill();
 
-  if (!w.sup) { drawStageOverlay(); drawAmbient(false); }
+  // Dibujar fondo parallax ANTES del transform de cámara
+  updateBgParallax(cam);
+  drawBgParallax();
+
+  g.save();
+  if (shake > 0) g.translate(rnd(-shake, shake) | 0, rnd(-shake, shake) | 0);
+
+  // Overlays de escenario y partículas traseras (detrás de luchadores)
+  if (!w.sup) {
+    drawStageOverlay();
+    drawAmbient(false);
+    drawAsh(false);  // ceniza trasera
+    drawFog();       // neblina baja
+  }
 
   g.save();
   const z = cam.z, left = clamp(cam.x - W / (2 * z), 0, W - W / z), top = H - H / z;
-  g.scale(z, z); g.translate(-left, -top);
+  // Aplicar shake direccional de cámara dentro del transform
+  g.scale(z, z);
+  g.translate(-left + (cam.shakeX || 0), -top + (cam.shakeY || 0));
 
   if (w.sup) drawSup();
 
@@ -47,7 +62,12 @@ export function draw() {
 
   g.restore();
 
-  if (!w.sup) drawAmbient(true);
+  // Partículas frontales y tinte ambiental
+  if (!w.sup) {
+    drawAmbient(true);
+    drawAsh(true);   // ceniza delantera
+    drawAmbientTint(); // tinte estilo Blasphemous
+  }
   drawStageTitle();
 
   g.restore();
