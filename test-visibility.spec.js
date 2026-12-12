@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = 'http://localhost:4173';
+const BASE_URL = 'http://127.0.0.1:4173';
 
 test('Diagnosticar visibilidad de menú y fondo en pelea.html', async ({ page }) => {
   const consoleErrors = [];

@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#000;color:#e8e0ff;font:10px 'Press Start 2P',monospace;overflow:hidden;user-select:none}
-canvas#c{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;image-rendering:pixelated;background:transparent;touch-action:none;z-index:1}
+canvas#c{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;image-rendering:pixelated;background:transparent;touch-action:none;z-index:1;pointer-events:none}
 /* Fondo animado real (GIF) detrás del canvas transparente. */
 #stage-bg{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;object-fit:cover;object-position:center;
  image-rendering:pixelated;pointer-events:none;z-index:-1;transform-origin:50% 50%;will-change:transform;
@@ -24,6 +24,8 @@ canvas#c{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;imag
 body.touch #ub{right:50%;transform:translateX(50%);bottom:6px}
 body.touch.portrait #ub{right:8px;transform:none;bottom:auto;top:6px}
 .nofight #ub,.nofight #tc{display:none}
+/* Ocultar menú durante la pelea (cuando body NO tiene .nofight) */
+body:not(.nofight) #menu{display:none!important}
 .tedit #tc{display:block!important}
 .tedit #tc .b,.tedit #joy{outline:2px dashed #ffd86b;opacity:1!important;cursor:move}
 .tedit #tc .sel{outline:4px solid #fff!important;filter:brightness(1.25)}
