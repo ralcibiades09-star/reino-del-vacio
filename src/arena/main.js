@@ -10,7 +10,7 @@ import { W, H, FLOOR_Y, GR, cv, g, DPR, Z, OX, OY, SUPF, clamp, rnd, $, TOUCH, s
 import { CL, PAL, AT, loaded, BASH, AMMAX, AMCD, QCF, DPM, SUPH, SUPL, FD, STAGE_REACT, TECHK, BUFK, winPose, atkFrame, mot, LBK } from './data.js';
 import { stageDef, setStageBg, updateStageBg, resetAmbient, setStage, buildStageUI, pushAmbient, triggerStageReaction, updateStage, drawStageOverlay, drawAmbient, drawStageTitle, stageIdx, stageAuto, stageFocus, stageToast, stageRounds, AMB, stageFx } from './stage.js';
 import { STAGES } from './stageData.js';
-import { beep, noise, addFX, fxe, spark, fxUpd, projFx, SIL, silh, ghostTick, floaters, winFx, FX, SP, GH, drawFX } from './fx.js';
+import { beep, noise, addFX, fxe, spark, fxUpd, projFx, SIL, silh, ghostTick, floaters, winFx, FX, SP, GH, IFL, drawFX } from './fx.js';
 import { scene, sel, cpu, pl, PR, w, rn, hs, shake, flash, ts, tsT, fl, net, EV, sn, CN, HK, EK, KM, ctl, rst, mk, startMatch, startRound, showMenu, getIn, clrE, stat, setCpu, setSel, setRn, setScene, setW, setShake, setFlash, setHs, setTs, setTsT, setPl, setNet, addFl, nextSn, setCpuDifficulty, getCpuDifficulty, getCpu } from './state.js';
 import { cam, camUpd } from './camera.js';
 import { draw } from './render.js';

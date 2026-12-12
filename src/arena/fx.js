@@ -36,6 +36,13 @@ export function noise(d, v, fq) {
 }
 
 // ---- Efectos visuales ----
+// Límites máximos para evitar saturación de memoria/renderizado
+export const MAX_FX = 200;
+export const MAX_SP = 500;
+export const MAX_GH = 100;
+export const MAX_IFL = 50;
+export const MAX_SIL = 200;
+
 export const FX = [];
 export const SP = [];
 export const GH = [];
@@ -63,11 +70,18 @@ function disc(x, y, r, c, dith, hole) {
 function dot(x, y, c, n) { g.fillStyle = c; const s = (n || 1) * PX; g.fillRect(Math.round(x / PX) * PX, Math.round(y / PX) * PX, s, s); }
 
 export function addFX(k, x, y, s, col, d) {
+  // Limitar FX para evitar saturación
+  if (FX.length >= MAX_FX) FX.shift();
+  
   const f = { k, x, y, s: s || 1, c: col, d: d || 0, t: 0, sd: Math.random() * 1000 | 0 };
   FX.push(f);
   const sr = STAGE_REACT[k];
   if (sr) triggerStageReaction({ type: sr[0], x, y, color: col && PAL[col] ? PAL[col][2] : null, intensity: sr[1] * (sr[2] ? (s || 1) : 1) });
-  if (k === 'boom') { const pal = col && PAL[col] || HITP; for (let i = 0; i < 10 + f.s * 6; i++) { const a = rnd(-3.6, .4), v = rnd(80, 200 + f.s * 60); SP.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: rnd(.25, .5), c: pal[1 + (Math.random() * 3 | 0)], g: 420 }); } }
+  if (k === 'boom') { const pal = col && PAL[col] || HITP; for (let i = 0; i < 10 + f.s * 6; i++) { const a = rnd(-3.6, .4), v = rnd(80, 200 + f.s * 60); 
+    // Limitar SP
+    if (SP.length >= MAX_SP) SP.shift();
+    SP.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: rnd(.25, .5), c: pal[1 + (Math.random() * 3 | 0)], g: 420 }); 
+  } }
 }
 
 export function fxe(k, x, y, s, col, d) {
@@ -77,7 +91,11 @@ export function fxe(k, x, y, s, col, d) {
 
 export function spark(x, y, col, n) {
   if (net && net.host && net.go) EV.push(['s', x, y, col, n]);
-  for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), s = rnd(60, 220); SP.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, l: rnd(.12, .3), c: col, g: 500 }); }
+  for (let i = 0; i < n; i++) { 
+    if (SP.length >= MAX_SP) SP.shift();
+    const a = rnd(0, 6.28), s = rnd(60, 220); 
+    SP.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, l: rnd(.12, .3), c: col, g: 500 }); 
+  }
 }
 
 export function drawFX(f) {
@@ -224,7 +242,13 @@ export function fxUpd(dt) {
 }
 
 // ---- Proyectiles ----
-export function projFx(q, dt) { if (Math.random() < dt * 50) { const d = Math.sign(q.vx), pal = PAL[q.cls] || HITP; SP.push({ x: q.x - d * 8, y: q.y + rnd(-5, 5), vx: -d * rnd(20, 70), vy: rnd(-40, 10), l: rnd(.12, .26), c: pal[1 + (Math.random() * 3 | 0)], g: 80 }); } }
+export function projFx(q, dt) { 
+  if (Math.random() < dt * 50) { 
+    if (SP.length >= MAX_SP) SP.shift();
+    const d = Math.sign(q.vx), pal = PAL[q.cls] || HITP; 
+    SP.push({ x: q.x - d * 8, y: q.y + rnd(-5, 5), vx: -d * rnd(20, 70), vy: rnd(-40, 10), l: rnd(.12, .26), c: pal[1 + (Math.random() * 3 | 0)], g: 80 }); 
+  } 
+}
 
 // ---- Siluetas (post-imágenes, destello blanco al recibir golpe) ----
 export const SIL = {};
@@ -232,25 +256,39 @@ export const SIL = {};
 export function silh(cls, anim, fi, col) {
   const key = cls + anim + fi + col;
   let c = SIL[key];
-  if (!c) { const f = AT[cls].meta[anim][fi]; c = document.createElement('canvas'); c.width = f.w; c.height = f.h; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(AT[cls].img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, f.w, f.h); SIL[key] = c; }
+  if (!c) { 
+    // Limitar cache SIL
+    if (Object.keys(SIL).length >= MAX_SIL) {
+      const firstKey = Object.keys(SIL)[0];
+      delete SIL[firstKey];
+    }
+    const f = AT[cls].meta[anim][fi]; c = document.createElement('canvas'); c.width = f.w; c.height = f.h; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(AT[cls].img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, f.w, f.h); SIL[key] = c; 
+  }
   return c;
 }
 
 // Impact Flash: destello direccional al recibir golpe
 export function addImpactFlash(x, y, dir, s, col) {
+  if (IFL.length >= MAX_IFL) IFL.shift();
   IFL.push({ k: 'impactFlash', x, y, d: dir, s: s || 1, c: col, t: 0 });
 }
 
 export function ghostTick(p, dt) {
   const on = p.st === 'dash' || p.st === 'bdash' || (p.st === 'atk' && p.atk && p.atk.type === 'U' && p.atk.t > .08) || (p.st === 'atk' && p.atk && (p.atk.type === 'P' || p.atk.type === 'K') && p.atk.t < .12);
   if (!on) { p.gt = 0; return; }
-  p.gt -= dt; if (p.gt <= 0) { p.gt = .04; const fa = AT[p.cls].meta[p.anim]; GH.push({ x: p.x, y: p.y, face: p.face, cls: p.cls, anim: p.anim, fi: p.fi % fa.length, sx: p.sx, sy: p.sy, t: 0 }); }
+  p.gt -= dt; if (p.gt <= 0) { p.gt = .04; const fa = AT[p.cls].meta[p.anim]; 
+    if (GH.length >= MAX_GH) GH.shift();
+    GH.push({ x: p.x, y: p.y, face: p.face, cls: p.cls, anim: p.anim, fi: p.fi % fa.length, sx: p.sx, sy: p.sy, t: 0 }); 
+  }
 }
 
 // ---- Partículas de victoria ----
 export function floaters(x, y, c, n) {
   if (net && net.host && net.go) EV.push(['v', x, y, c, n]);
-  for (let i = 0; i < n; i++) SP.push({ x, y, vx: rnd(-14, 14), vy: rnd(-80, -35), l: rnd(.5, .9), c, g: -30 });
+  for (let i = 0; i < n; i++) { 
+    if (SP.length >= MAX_SP) SP.shift();
+    SP.push({ x, y, vx: rnd(-14, 14), vy: rnd(-80, -35), l: rnd(.5, .9), c, g: -30 }); 
+  }
 }
 
 export function winFx(p, dt) {
@@ -261,6 +299,7 @@ export function winFx(p, dt) {
   if (V.fx === 'void') floaters(p.x + rnd(-16, 16), FLOOR_Y - p.y - 2, pal[rnd(1, 3) | 0], 2);
   else if (V.fx === 'stars') floaters(x, y, Math.random() < .5 ? '#fff' : pal[2], 2);
   else {
+    if (SP.length >= MAX_SP) SP.shift();
     const q = { x: p.x + rnd(-40, 40), y: FLOOR_Y - p.y - 110, vx: rnd(-30, 30), vy: rnd(20, 50), l: rnd(.7, 1.2), c: pal[1 + (Math.random() * 3 | 0)], g: -10 };
     SP.push(q);
     if (net && net.host && net.go) EV.push(['v', q.x, q.y, q.c, 0, q.vx, q.vy, q.g]);

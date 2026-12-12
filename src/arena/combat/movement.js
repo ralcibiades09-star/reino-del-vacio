@@ -111,7 +111,9 @@ export function upd(p, o, I, dt) {
     if (k.type === 'U') {
       if (k.t >= m.su) {
         const idx = Math.min(5, Math.floor((k.t - m.su) / .075));
-        while (k.n <= idx) {
+        // Safety: limit iterations to prevent infinite loop
+        let iter = 0;
+        while (k.n <= idx && iter < 10) {
           const first = k.n === 0, last = k.n === 5; k.n++;
           if (first) {
             if (p.cls === 'archer') fxe('beam', p.x + p.face * 30, FLOOR_Y - p.y - 50, 560, p.cls, p.face);
@@ -120,6 +122,7 @@ export function upd(p, o, I, dt) {
           }
           if (inR(p, o, m.r, true)) { hurt(o, p.x, p, last ? { ...SUPL, d: m.hd } : { ...SUPH, d: m.hd }, 'U'); if (last) { fxe('boom', o.x, FLOOR_Y - o.y - 40, 3, p.cls); fxe('ring', o.x, FLOOR_Y + 2, 200, p.cls); setFlash(.7); } }
           else if (last) { fxe('boom', p.x + p.face * (p.cls === 'archer' ? 400 : 130), FLOOR_Y - 40, 2, p.cls); }
+          iter++;
         }
       }
     } else {

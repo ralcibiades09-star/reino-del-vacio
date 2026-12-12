@@ -408,6 +408,8 @@ export function triggerStageReaction({ type = 'hit', x = W / 2, y = H / 2, color
   const n = Math.min(28, Math.round(2 + intensity * 5));
   for (let i = 0; i < n; i++) {
     const a = rnd(0, 6.283), s = rnd(18, 50 + intensity * 45), pal = color ? [color] : def.ambCols;
+    // Limitar SP para evitar saturación
+    if (SP.length >= 500) SP.shift();
     SP.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 18, l: rnd(.22, .6), c: pal[(Math.random() * pal.length) | 0], g: 90 });
   }
   const strong = intensity >= 1 || ['impact', 'ultimate', 'heavy'].includes(type);
@@ -430,14 +432,23 @@ export function triggerStageReaction({ type = 'hit', x = W / 2, y = H / 2, color
   } else if (def.key === 'rios-lava') {
     stageFx.wave = Math.max(stageFx.wave, Math.min(1, .5 + intensity * .2)); stageFx.waveX = x; stageFx.waveY = y;
     stageFx.glow = Math.min(1.5, stageFx.glow + .2 + intensity * .18);
-    for (let i = 0; i < n; i++) { const a = rnd(-3.4, -.2); SP.push({ x, y, vx: Math.cos(a) * rnd(40, 150), vy: Math.sin(a) * rnd(70, 190), l: rnd(.5, 1.2), c: def.ambCols[(Math.random() * 3) | 0], g: 160 }); }
+    for (let i = 0; i < n; i++) { 
+      if (SP.length >= 500) SP.shift();
+      const a = rnd(-3.4, -.2); SP.push({ x, y, vx: Math.cos(a) * rnd(40, 150), vy: Math.sin(a) * rnd(70, 190), l: rnd(.5, 1.2), c: def.ambCols[(Math.random() * 3) | 0], g: 160 }); 
+    }
   } else if (def.key === 'canon-atardecer') {
     stageFx.gust = Math.min(1.4, stageFx.gust + .35 + intensity * .25); stageFx.gustX = x; stageFx.gustDir = x < W / 2 ? 1 : -1;
-    for (let i = 0; i < n; i++) SP.push({ x, y, vx: rnd(-160, 160), vy: rnd(-70, 30), l: rnd(.35, .9), c: '#ffd86b', g: 20 });
+    for (let i = 0; i < n; i++) { 
+      if (SP.length >= 500) SP.shift();
+      SP.push({ x, y, vx: rnd(-160, 160), vy: rnd(-70, 30), l: rnd(.35, .9), c: '#ffd86b', g: 20 }); 
+    }
   } else {
     stageFx.flick = Math.min(1.2, stageFx.flick + .35 + intensity * .2);
     if (strong) { stageFx.fog = Math.min(1, stageFx.fog + .35 + intensity * .18); stageFx.fogX = x; stageFx.fogY = y; }
-    for (let i = 0; i < n; i++) SP.push({ x, y, vx: rnd(-50, 50), vy: rnd(-70, 10), l: rnd(.35, .9), c: i % 2 ? def.col2 : '#d9c8ff', g: 30 });
+    for (let i = 0; i < n; i++) { 
+      if (SP.length >= 500) SP.shift();
+      SP.push({ x, y, vx: rnd(-50, 50), vy: rnd(-70, 10), l: rnd(.35, .9), c: i % 2 ? def.col2 : '#d9c8ff', g: 30 }); 
+    }
   }
 }
 

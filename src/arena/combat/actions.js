@@ -33,6 +33,8 @@ export function shoot(p, m, k) {
   const n = m.n || 1, y0 = FLOOR_Y - p.y - (p.y > 0 ? 34 : 46);
   for (let i = 0; i < n; i++) {
     const sp = (i - (n - 1) / 2) * 70;
+    // Limitar PR
+    if (PR.length >= 50) PR.shift();
     PR.push({
       x: p.x + p.face * 34, y: y0, vx: p.face * m.sp, vy: (m.vy || 0) + sp,
       o: p, m: { d: m.d / n, st: m.st, pb: m.pb, lau: m.lau, spike: m.spike }, t: k.type, k, w: m.w, h: m.h, tl: m.tl, cls: p.cls, orb: m.orb, spc: m.spc

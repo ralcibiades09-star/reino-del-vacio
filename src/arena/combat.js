@@ -10,6 +10,9 @@ import { upd } from './combat/movement.js';
 import { hurt } from './combat/damage.js';
 import { fxUpd, projFx } from './fx.js';
 
+// Límite máximo de proyectiles
+const MAX_PR = 50;
+
 // ---- Step principal del juego ----
 export function step(dt) {
   const [a, b] = pl;
@@ -31,6 +34,9 @@ export function step(dt) {
       if (r) { if (q.k && q.o.atk === q.k) q.k.hit = 1; PR.splice(i, 1); }
     } else if (q.x < -80 || q.x > W + 80 || q.y > FLOOR_Y + 10) PR.splice(i, 1);
   }
+
+  // Limitar array de proyectiles
+  if (PR.length > MAX_PR) PR.length = MAX_PR;
 
   // Contador de combos: termina cuando el rival se recupera o cae al suelo
   [a, b].forEach((p, i) => {
