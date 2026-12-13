@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Duelo de Sombras</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <section id="menu" class="screen">
+    <header>
+      <p class="kicker">Duelo en línea 1 vs 1</p>
+      <h1>Duelo de <span>Sombras</span></h1>
+    </header>
+    <div id="cards" role="radiogroup" aria-label="Elige tu personaje"></div>
+    <div id="actions">
+      <button id="bQuick" class="primary">Partida rápida</button>
+      <button id="bCreate">Crear sala</button>
+      <div class="join"><input id="code" maxlength="4" placeholder="CÓDIGO" autocomplete="off" aria-label="Código de sala"><button id="bJoin">Unirse</button></div>
+      <button id="bCpu" class="ghost">Practicar vs CPU</button>
+    </div>
+    <p id="msg" role="status"></p>
+    <footer>
+      <b>Controles</b> · Mover <kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> · Saltar <kbd>W</kbd> / <kbd>↑</kbd> / <kbd>Espacio</kbd> · Ataque <kbd>J</kbd> · Especial <kbd>K</kbd> · Bloqueo <kbd>L</kbd> / <kbd>S</kbd>
+    </footer>
+  </section>
+
+  <section id="wait" class="screen hidden">
+    <h2>Esperando rival…</h2>
+    <p>Comparte este código o enlace con tu amigo:</p>
+    <div id="roomcode">----</div>
+    <div class="row"><button id="bCopy">Copiar enlace</button><button id="bCancel" class="ghost">Cancelar</button></div>
+  </section>
+
+  <section id="game" class="screen hidden">
+    <canvas id="cv" width="1280" height="720"></canvas>
+    <div id="result" class="hidden">
+      <h2 id="resTitle"></h2><p id="resSub"></p>
+      <div class="row"><button id="bRematch" class="primary">Revancha</button><button id="bMenu" class="ghost">Menú</button></div>
+    </div>
+    <div id="ping"></div>
+    <div id="touch" class="hidden">
+      <div class="pad l"><button data-k="1">◀</button><button data-k="2">▶</button></div>
+      <div class="pad r"><button data-k="32">🛡</button><button data-k="16">✦</button><button data-k="8">⚔</button><button data-k="4">▲</button></div>
+    </div>
+  </section>
+</main>
+<script src="client.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{
+ "vacio": {
+  "anims": {
+   "idle": 4,
+   "run": 8,
+   "jump": 2,
+   "fall": 2,
+   "atk": 4,
+   "spc": 4,
+   "hit": 3,
+   "dead": 7
+  },
+  "fw": 200,
+  "fh": 200,
+  "ax": 97.5,
+  "ay": 128,
+  "scale": 2.679
+ },
+ "kunoichi": {
+  "anims": {
+   "idle": 10,
+   "run": 16,
+   "atk": 7,
+   "hit": 4
+  },
+  "fw": 96,
+  "fh": 96,
+  "ax": 45.5,
+  "ay": 81,
+  "scale": 4.412
+ },
+ "arquera": {
+  "anims": {
+   "idle": 10,
+   "run": 8,
+   "jump": 2,
+   "fall": 2,
+   "atk": 6,
+   "hit": 3,
+   "dead": 10
+  },
+  "fw": 100,
+  "fh": 100,
+  "ax": 51.0,
+  "ay": 67,
+  "scale": 4.167
+ }
+}
