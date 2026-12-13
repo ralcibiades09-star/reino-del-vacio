@@ -7,10 +7,11 @@ import { CONFIG, getPalette } from '../shared/config.js';
 // su = startup (anticipación), ac = active, rc = recovery
 export const CL = {
   sword: {
-    n: 'SAMURÁI DEL VACÍO', col: '#d4141e', sc: 2, spd: 130, weight: 'heavy', ult: 'IAI: CORTE DEL ABISMO',
+    n: 'SAMURÁI DEL VACÍO', col: '#d4141e', sc: 1, spd: 130, weight: 'heavy', hp: 1000, ult: 'IAI: CORTE DEL ABISMO',
     // Lento y deliberado: gran anticipación, cortes precisos y pesados
+    // Daño de corte: ALTO · Alcance: MEDIO · Velocidad: MEDIA · Vida: 1000
     P: [
-      { a: 'attack', su: .08, ac: .08, rc: .18, d: 6, r: 78, lg: 180, st: .3, pb: 70 },
+      { a: 'attack', su: .08, ac: .08, rc: .18, d: 8, r: 80, lg: 180, st: .3, pb: 70 },
       { a: 'combo', su: .08, ac: .08, rc: .18, d: 5, r: 82, lg: 180, st: .3, pb: 70 },
       { a: 'counter', su: .18, ac: .1, rc: .35, d: 12, r: 90, lg: 250, st: .55, pb: 180, lau: 1, parry: true }
     ],
@@ -58,7 +59,7 @@ export const CL = {
 
 // ---------- Especiales y Agarre ----------
 Object.assign(CL.sword, {
-  w: 'KATANA MALDITA', pt: [6, 0, 22, 22], pc: [4, 0, 30, 36],
+  w: 'KATANA MALDITA', pt: [0, 0, 88, 88], pc: [0, 0, 88, 88],
   S: [
     { nm: 'ONDA CARMESÍ', cd: 5, a: 'combo', ar: 1, spc: 1, orb: 1, su: .14, ac: .02, rc: .3, d: 9, r: 640, sp: 360, w: 36, h: 10, st: .35, pb: 120 },
     { nm: 'ARCO BLANCO HUESO', cd: 7, a: 'air', up: 420, vx: 50, inv: .25, su: .05, ac: .3, rc: .3, d: 12, r: 80, st: .4, pb: 100, lau: 1 }
@@ -183,14 +184,22 @@ export const LBK = Object.keys(CL);
 // ---------- Carga de assets ----------
 export const AT = {};
 
+export const ASSET_PATH = {
+  sword: 'sprites/sword/sword',
+  archer: 'assets/archer_px',
+  fan: 'assets/fan_px',
+  chain: 'assets/chain_px'
+};
+
 export const loaded = Promise.all(Object.keys(CL).map(k => new Promise((ok, ko) => {
+  const base = ASSET_PATH[k] || ('assets/' + k + '_px');
   const im = new Image();
-  im.onload = () => fetch('assets/' + k + '_px.json')
+  im.onload = () => fetch(base + '.json')
     .then(r => r.json())
     .then(m => { AT[k] = { img: im, meta: m }; ok(); })
     .catch(ko);
   im.onerror = ko;
-  im.src = 'assets/' + k + '_px.png';
+  im.src = base + '.png';
 })));
 
 // ---------- Helpers ----------

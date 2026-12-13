@@ -73,8 +73,14 @@ button:active{transform:translateY(4px);box-shadow:none}
 #difficulty button:hover{background:#1a1230;border-color:#b79cff}
 #difficulty button.dif-sel{border-color:#ffd86b;color:#ffd86b;box-shadow:0 3px 0 #000,0 0 14px #ffd86b55}
 </style></head><body>
-<canvas id="c"></canvas>
+<canvas id="c" width="1280" height="720"></canvas>
 <div id="tc" class="hidden"></div>
+<script>
+  // Escala visual 2x para pixel art (blade sharp, sin filtrado bilinear)
+  const _c = document.getElementById('c');
+  const _g = _c.getContext('2d');
+  _g.imageSmoothingEnabled = false;
+</script>
 <div id="te" class="hidden"><div><b>ARRASTRA</b> cada botón a donde te quede cómodo · <b>toca</b> uno para cambiarle el tamaño</div>
  <div class="r"><span id="tn">TODOS</span><input id="tsz" type="range" min="50" max="170" value="100"><span>TAMAÑO</span></div>
  <div class="r"><input id="top" type="range" min="25" max="100" value="82"><span>TRANSPARENCIA</span></div>
