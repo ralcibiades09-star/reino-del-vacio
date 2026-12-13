@@ -2,50 +2,57 @@
 import { CONFIG, getPalette } from '../shared/config.js';
 
 // ---------- Personajes ----------
+// Estilo Blasphemous: cada clase tiene peso, ritmo y anticipación únicos
+// spd = velocidad de suelo, weight = 'heavy'|'light' afecta animaciones y feel
+// su = startup (anticipación), ac = active, rc = recovery
 export const CL = {
   sword: {
-    n: 'SAMURÁI DEL VACÍO', col: '#d4141e', sc: 2, spd: 142, ult: 'IAI: CORTE DEL ABISMO',
+    n: 'SAMURÁI DEL VACÍO', col: '#d4141e', sc: 2, spd: 130, weight: 'heavy', ult: 'IAI: CORTE DEL ABISMO',
+    // Lento y deliberado: gran anticipación, cortes precisos y pesados
     P: [
-      { a: 'attack', su: .04, ac: .06, rc: .14, d: 6, r: 78, lg: 180, st: .25, pb: 70 },
-      { a: 'combo', su: .04, ac: .06, rc: .14, d: 5, r: 82, lg: 180, st: .25, pb: 70 },
-      { a: 'counter', su: .12, ac: .08, rc: .28, d: 12, r: 90, lg: 250, st: .45, pb: 180, lau: 1, parry: true }
+      { a: 'attack', su: .08, ac: .08, rc: .18, d: 6, r: 78, lg: 180, st: .3, pb: 70 },
+      { a: 'combo', su: .08, ac: .08, rc: .18, d: 5, r: 82, lg: 180, st: .3, pb: 70 },
+      { a: 'counter', su: .18, ac: .1, rc: .35, d: 12, r: 90, lg: 250, st: .55, pb: 180, lau: 1, parry: true }
     ],
-    K: { a: 'kick', su: .1, ac: .08, rc: .24, d: 8, r: 80, lg: 220, st: .35, pb: 120, lau: 1 },
-    A: { a: 'air', su: .05, ac: .2, rc: .09, d: 8, r: 70, st: .4, pb: 85, spike: 1 },
-    U: { a: 'ultimate', su: .55, ac: .4, rc: .45, hd: 5.4, r: 190 }
+    K: { a: 'kick', su: .14, ac: .1, rc: .3, d: 8, r: 80, lg: 220, st: .45, pb: 120, lau: 1 },
+    A: { a: 'air', su: .07, ac: .22, rc: .12, d: 8, r: 70, st: .5, pb: 85, spike: 1 },
+    U: { a: 'ultimate', su: .8, ac: .5, rc: .6, hd: 5.4, r: 190 }
   },
   archer: {
-    n: 'ARQUERA PENITENTE', col: '#c8330a', sc: 2, spd: 128, ult: 'FLECHA DEL DESTINO',
+    n: 'ARQUERA PENITENTE', col: '#c8330a', sc: 2, spd: 138, weight: 'light', ult: 'FLECHA DEL DESTINO',
+    // Ágil y a distancia: startup rápido, recovery moderado, esquiva constante
     P: [
-      { a: 'arrow', ar: 1, su: .12, ac: .02, rc: .2, d: 3, r: 430, sp: 580, w: 40, h: 5, tl: 6, st: .27, pb: 45 },
-      { a: 'attack', ar: 1, su: .1, ac: .02, rc: .2, d: 4, r: 430, sp: 620, w: 40, h: 5, tl: 6, st: .27, pb: 45 },
-      { a: 'arrow', ar: 1, n: 3, su: .16, ac: .02, rc: .35, d: 9, r: 430, sp: 640, w: 44, h: 6, tl: 8, st: .4, pb: 150, lau: 1 }
+      { a: 'arrow', ar: 1, su: .09, ac: .02, rc: .24, d: 3, r: 430, sp: 580, w: 40, h: 5, tl: 6, st: .32, pb: 45 },
+      { a: 'attack', ar: 1, su: .08, ac: .02, rc: .24, d: 4, r: 430, sp: 620, w: 40, h: 5, tl: 6, st: .32, pb: 45 },
+      { a: 'arrow', ar: 1, n: 3, su: .14, ac: .02, rc: .4, d: 9, r: 430, sp: 640, w: 44, h: 6, tl: 8, st: .5, pb: 150, lau: 1 }
     ],
-    K: { a: 'counter', ar: 1, su: .16, ac: .02, rc: .3, d: 8, r: 430, sp: 760, w: 60, h: 7, tl: 12, st: .4, pb: 120, lau: 1 },
-    A: { a: 'air', ar: 1, su: .06, ac: .02, rc: .14, d: 6, r: 430, sp: 480, vy: 270, w: 40, h: 5, tl: 7, st: .4, pb: 70, spike: 1 },
-    U: { a: 'ultimate', su: .55, ac: .4, rc: .45, hd: 4.2, r: 640 }
+    K: { a: 'counter', ar: 1, su: .13, ac: .02, rc: .36, d: 8, r: 430, sp: 760, w: 60, h: 7, tl: 12, st: .5, pb: 120, lau: 1 },
+    A: { a: 'air', ar: 1, su: .05, ac: .02, rc: .18, d: 6, r: 430, sp: 480, vy: 270, w: 40, h: 5, tl: 7, st: .5, pb: 70, spike: 1 },
+    U: { a: 'ultimate', su: .7, ac: .5, rc: .55, hd: 4.2, r: 640 }
   },
   fan: {
-    n: 'DANZANTE DE SEDAS', col: '#c81e6a', sc: 2, spd: 148, ult: 'TORMENTA DE ABANICOS',
+    n: 'DANZANTE DE SEDAS', col: '#c81e6a', sc: 2, spd: 150, weight: 'light', ult: 'TORMENTA DE ABANICOS',
+    // Rápida y fluida: poco startup, muchos golpes, movimiento ágil
     P: [
-      { a: 'attack', su: .05, ac: .06, rc: .14, d: 4, r: 72, lg: 150, st: .25, pb: 55 },
-      { a: 'combo', su: .05, ac: .06, rc: .14, d: 4, r: 76, lg: 150, st: .25, pb: 55 },
-      { a: 'dance', su: .08, ac: .08, rc: .26, d: 8, r: 94, lg: 230, st: .35, pb: 150, lau: 1 }
+      { a: 'attack', su: .04, ac: .07, rc: .16, d: 4, r: 72, lg: 150, st: .3, pb: 55 },
+      { a: 'combo', su: .04, ac: .07, rc: .16, d: 4, r: 76, lg: 150, st: .3, pb: 55 },
+      { a: 'dance', su: .07, ac: .09, rc: .3, d: 8, r: 94, lg: 230, st: .45, pb: 150, lau: 1 }
     ],
-    K: { a: 'corte', su: .1, ac: .09, rc: .24, d: 8, r: 100, lg: 270, st: .35, pb: 130, lau: 1 },
-    A: { a: 'air', su: .04, ac: .2, rc: .09, d: 6, r: 70, st: .35, pb: 75, spike: 1 },
-    U: { a: 'ultimate', su: .5, ac: .35, rc: .4, hd: 4.8, r: 250 }
+    K: { a: 'corte', su: .09, ac: .1, rc: .28, d: 8, r: 100, lg: 270, st: .45, pb: 130, lau: 1 },
+    A: { a: 'air', su: .03, ac: .22, rc: .1, d: 6, r: 70, st: .45, pb: 75, spike: 1 },
+    U: { a: 'ultimate', su: .6, ac: .45, rc: .5, hd: 4.8, r: 250 }
   },
   chain: {
-    n: 'FLAGELANTE DE CADENAS', col: '#e09a00', sc: 2, spd: 128, ult: 'JUICIO DORADO',
+    n: 'FLAGELANTE DE CADENAS', col: '#e09a00', sc: 2, spd: 115, weight: 'heavy', ult: 'JUICIO DORADO',
+    // Pesado y poderoso: gran startup, mucho alcance, derribos fuertes
     P: [
-      { a: 'attack', su: .09, ac: .08, rc: .2, d: 5, r: 92, lg: 120, st: .27, pb: 50 },
-      { a: 'combo', su: .09, ac: .08, rc: .2, d: 5, r: 100, lg: 120, st: .27, pb: 50 },
-      { a: 'counter', su: .14, ac: .1, rc: .32, d: 9, r: 112, lg: 200, st: .4, pb: 150, lau: 1 }
+      { a: 'attack', su: .14, ac: .1, rc: .26, d: 5, r: 92, lg: 120, st: .35, pb: 50 },
+      { a: 'combo', su: .14, ac: .1, rc: .26, d: 5, r: 100, lg: 120, st: .35, pb: 50 },
+      { a: 'counter', su: .2, ac: .12, rc: .4, d: 9, r: 112, lg: 200, st: .5, pb: 150, lau: 1 }
     ],
-    K: { a: 'combo', su: .14, ac: .1, rc: .28, d: 9, r: 116, lg: 230, st: .4, pb: 130, lau: 1 },
-    A: { a: 'air', su: .06, ac: .22, rc: .1, d: 7, r: 84, st: .4, pb: 80, spike: 1 },
-    U: { a: 'ultimate', su: .55, ac: .4, rc: .45, hd: 5, r: 270 }
+    K: { a: 'combo', su: .2, ac: .12, rc: .36, d: 9, r: 116, lg: 230, st: .5, pb: 130, lau: 1 },
+    A: { a: 'air', su: .08, ac: .24, rc: .12, d: 7, r: 84, st: .5, pb: 80, spike: 1 },
+    U: { a: 'ultimate', su: .8, ac: .5, rc: .6, hd: 5, r: 270 }
   }
 };
 

@@ -29,29 +29,28 @@ export function drawP(p) {
   let jx = 0, jy = 0; if (hs > 0 && (p.st === 'hurt' || p.st === 'launch')) { jx = (rnd(-1, 1) | 0) * 2; jy = (rnd(-1, 1) | 0) * 2; }
   const dxm = p.lx == null ? 0 : (p.x - p.lx) * 60; p.vs = (p.vs || 0) + (dxm - (p.vs || 0)) * .3; p.lx = p.x;
 
-  // Procedural breathing / idle sway
+  // Procedural breathing / idle sway - MUY sutil, solo para integración con fondo
   const idle = p.st === 'idle' || p.st === 'getup';
   if (idle) { p.breathT = (p.breathT || 0) + fl; }
   else { p.breathT = 0; }
-  const br = Math.sin(p.breathT * 4) * 0.01;           // respiración ±1% escala (más sutil, pesado)
-  const brY = Math.sin(p.breathT * 4) * 0.5;           // desplazamiento vertical respiración
+  // Respiración solo afecta posición vertical 0.3px - NO escala
+  const brY = idle ? Math.sin(p.breathT * 4) * 0.3 : 0;
 
-  // Lean / inclinación al moverse (±15° máximo)
-  const lean = Math.max(-0.26, Math.min(0.26, p.vs / 900)) * (p.st === 'idle' || p.st === 'run' || p.st === 'walk' ? 1 : 0.4);
+  // Lean / inclinación - REDUCIDO AL MÍNIMO (±5° max) para no romper pixel art
+  const lean = Math.max(-0.09, Math.min(0.09, p.vs / 2000)) * (p.st === 'walk' || p.st === 'run' ? 0.3 : 0);
 
-  // Squash & stretch: rango firme y pesado 0.85–1.15 (estilo Blasphemous, sin rebote caricaturesco)
+  // Squash & stretch - CASI ELIMINADO (0.95-1.05) para que el movimiento venga de frames reales
   let sy = p.sy || 1, sx = p.sx || 1;
-  // Clamp base squash/stretch al rango gótico
-  sy = Math.max(0.85, Math.min(1.15, sy));
-  sx = Math.max(0.85, Math.min(1.15, sx));
+  sy = Math.max(0.95, Math.min(1.05, sy));
+  sx = Math.max(0.95, Math.min(1.05, sx));
   const landing = p.landT > 0;
   if (landing) {
     const k = Math.min(1, p.landT / 0.14);
-    sy = (0.78 + 0.22 * k) * sy;   // de 0.78 a 1, aterrizaje pesado
-    sx = (1.25 - 0.25 * k) * sx;   // de 1.25 a 1, expansive horizontal contenida
-    // Re-clamp tras landing
-    sy = Math.max(0.85, Math.min(1.15, sy));
-    sx = Math.max(0.85, Math.min(1.15, sx));
+    // Solo squash vertical muy leve al aterrizar (0.92-1.0)
+    sy = (0.92 + 0.08 * k) * sy;
+    sx = (1.05 - 0.05 * k) * sx;
+    sy = Math.max(0.9, Math.min(1.05, sy));
+    sx = Math.max(0.95, Math.min(1.05, sx));
     p.landT = Math.max(0, p.landT - (fl || 0.016));
   }
 
@@ -70,7 +69,7 @@ export function drawP(p) {
   g.save();
   g.imageSmoothingEnabled = false;
   g.translate(Math.round(p.x / 2) * 2 + jx, Math.round((FLOOR_Y - p.y + brY) / 2) * 2 + jy);
-  g.scale(p.face * sx * (1 + br), sy * (1 + br));
+  g.scale(p.face * sx, sy);
   if (lean) g.rotate(lean);
   if (Math.abs(p.rot) > .7) g.rotate(-Math.PI / 2);
   if ((p.st === 'getup' || p.st === 'rcv') && ((p.t * 20 | 0) & 1)) g.globalAlpha = .55;

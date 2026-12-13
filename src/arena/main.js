@@ -96,7 +96,7 @@ function showArenaHint() { try { if (shouldShowTutorial('arena')) { startTutoria
 loadSettings(); addSettingsButton(); addMenuSettingsButton(); try { MUSIC.play('menu'); } catch (e) {} showArenaHint();
 
 // Exponer estado para debugging/testing
-window.__arenaState = { get scene() { return scene; }, get cpu() { return cpu; }, get cpuDifficulty() { return cpuDifficulty; }, get sel() { return sel; } };
+window.__arenaState = { get scene() { return scene; }, get cpu() { return cpu; }, get cpuDifficulty() { return cpuDifficulty; }, get sel() { return sel; }, get w() { return w; }, get pl() { return pl; } };
 
 let last = 0;
 

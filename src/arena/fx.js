@@ -53,6 +53,71 @@ const GOREP = ['#ffffff', '#ff5a5a', '#c81e1e', '#8a0a12', '#4a050a'];      // d
 const BLOODP = ['#4a2230', '#8a0a12', '#c8300a', '#5a0a1a', '#2a0508'];     // salpicaduras sangre oscura/carmesí
 const SPARKP = ['#fff3a0', '#ffffff', '#ffd23a', '#e09a00', '#8a6a00'];     // chispas metálicas doradas/blancas
 
+// Partículas temáticas por personaje (estilo Blasphemous)
+const CHAR_PARTICLES = {
+  sword: {
+    // Ceniza carmesí, pétalos de rosa negra, filo
+    dash: () => [{ c: '#d4141e', a: rnd(0, 6.28), v: rnd(40, 100), l: rnd(.15, .3) }],
+    land: () => [{ c: '#fff3a0', a: rnd(-2, -.5), v: rnd(60, 140), l: rnd(.2, .4) },
+                 { c: '#d4141e', a: rnd(-2.5, -.5), v: rnd(40, 100), l: rnd(.15, .3) }],
+    hit: () => [{ c: '#ffffff', a: rnd(0, 6.28), v: rnd(80, 180), l: rnd(.1, .2) },
+                { c: '#d4141e', a: rnd(0, 6.28), v: rnd(60, 140), l: rnd(.15, .3) }],
+    walk: () => [{ c: '#3a0508', a: rnd(-1.5, -.5), v: rnd(20, 50), l: rnd(.1, .2) }], // ceniza
+  },
+  archer: {
+    // Hueso/dorado, plumas, luz divina
+    dash: () => [{ c: '#fff3a0', a: rnd(0, 6.28), v: rnd(60, 140), l: rnd(.15, .3) },
+                 { c: '#ff6b3a', a: rnd(0, 6.28), v: rnd(40, 100), l: rnd(.1, .2) }],
+    land: () => [{ c: '#ffe8d0', a: rnd(-2, -.5), v: rnd(80, 160), l: rnd(.2, .4) },
+                 { c: '#c8330a', a: rnd(-2.5, -.5), v: rnd(50, 120), l: rnd(.15, .3) }],
+    hit: () => [{ c: '#ffffff', a: rnd(0, 6.28), v: rnd(100, 200), l: rnd(.1, .2) },
+                { c: '#fff3a0', a: rnd(0, 6.28), v: rnd(80, 160), l: rnd(.15, .3) }],
+    walk: () => [{ c: '#5a1205', a: rnd(-1.5, -.5), v: rnd(15, 40), l: rnd(.1, .2) }], // polvo
+  },
+  fan: {
+    // Pétalos de seda, rosa, movimiento fluido
+    dash: () => [{ c: '#d4141e', a: rnd(-1, 1), v: rnd(50, 120), l: rnd(.2, .4) },
+                 { c: '#ffe8f0', a: rnd(-1, 1), v: rnd(30, 80), l: rnd(.15, .3) }],
+    land: () => [{ c: '#fff3a0', a: rnd(-2, -.2), v: rnd(60, 140), l: rnd(.2, .4) },
+                 { c: '#c81e6a', a: rnd(-2.5, -.2), v: rnd(40, 100), l: rnd(.15, .3) }],
+    hit: () => [{ c: '#ffffff', a: rnd(0, 6.28), v: rnd(80, 160), l: rnd(.1, .2) },
+                { c: '#d4141e', a: rnd(0, 6.28), v: rnd(60, 140), l: rnd(.15, .3) },
+                { c: '#ffe8f0', a: rnd(0, 6.28), v: rnd(40, 100), l: rnd(.1, .2) }],
+    walk: () => [{ c: '#3a0508', a: rnd(-1, 1), v: rnd(10, 30), l: rnd(.1, .2) }], // seda
+  },
+  chain: {
+    // Eslabones, oro viejo, chispas de hierro
+    dash: () => [{ c: '#e09a00', a: rnd(0, 6.28), v: rnd(50, 120), l: rnd(.15, .3) },
+                 { c: '#8b5a00', a: rnd(0, 6.28), v: rnd(30, 80), l: rnd(.1, .2) }],
+    land: () => [{ c: '#fff3a0', a: rnd(-2, -.5), v: rnd(100, 200), l: rnd(.2, .5) },
+                 { c: '#e09a00', a: rnd(-2.5, -.5), v: rnd(80, 160), l: rnd(.2, .4) }],
+    hit: () => [{ c: '#ffffff', a: rnd(0, 6.28), v: rnd(120, 220), l: rnd(.1, .2) },
+                { c: '#e09a00', a: rnd(0, 6.28), v: rnd(100, 200), l: rnd(.15, .3) },
+                { c: '#8b5a00', a: rnd(0, 6.28), v: rnd(60, 140), l: rnd(.1, .2) }],
+    walk: () => [{ c: '#3a1a00', a: rnd(-1.5, -.5), v: rnd(25, 60), l: rnd(.1, .2) }], // hierro
+  },
+};
+
+// Helper para emitir partículas temáticas
+export function emitCharParticles(cls, type, x, y, face = 1) {
+  const config = CHAR_PARTICLES[cls];
+  if (!config || !config[type]) return;
+  
+  const particles = config[type]();
+  for (const p of particles) {
+    if (SP.length >= MAX_SP) SP.shift();
+    const vx = Math.cos(p.a) * p.v * (type === 'land' || type === 'walk' ? face : 1);
+    const vy = Math.sin(p.a) * p.v;
+    SP.push({ 
+      x, y, 
+      vx, vy, 
+      l: p.l, 
+      c: p.c, 
+      g: type === 'land' ? 800 : type === 'walk' ? 200 : 500 
+    });
+  }
+}
+
 const hr = (s, i) => { const v = Math.sin(s * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v); };
 
 function disc(x, y, r, c, dith, hole) {

@@ -2,7 +2,7 @@
 import { W, FLOOR_Y, clamp, rnd } from '../constants.js';
 import { PAL, HITP, SUPH, SUPL, CMB_MAX } from '../data.js';
 import { triggerStageReaction } from '../stage.js';
-import { fxe, spark, noise, beep, addImpactFlash } from '../fx.js';
+import { fxe, spark, noise, beep, addImpactFlash, emitCharParticles } from '../fx.js';
 import { w, hs, shake, flash, setHs, setShake, setFlash, setTs, setTsT } from '../state.js';
 
 // ---- Hitbox check ----
@@ -106,6 +106,8 @@ export function hurt(o, ax, own, m, type) {
   if (isHeavy && !sup) {
     fxe('goreSplash', hx, hy, sz, own.cls, -dir);
   }
+  // Partículas temáticas de impacto
+  emitCharParticles(own.cls, 'hit', hx, hy, -dir);
 
   beep(sup ? 120 : 170 - sz * 20, 45, .1, 'square', .07); noise(.08 + sz * .03, .08 + sz * .03, 2200);
 
