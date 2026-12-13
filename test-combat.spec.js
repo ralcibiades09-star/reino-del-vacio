@@ -21,11 +21,13 @@ test('Combate continuo 20s a 60 FPS estable sin errores', async ({ page }) => {
   
   // Seleccionar personaje en ambas columnas (Jugador 1: Samurái, Jugador 2: Arquera)
   const firstColFirstCard = page.locator('#cols .col').first().locator('.card').first();
+  await firstColFirstCard.scrollIntoViewIfNeeded();
   await firstColFirstCard.click({ force: true });
   await expect(firstColFirstCard).toHaveClass(/sel/, { timeout: 2000 });
   
   // Segunda columna: seleccionar Arquera (segunda tarjeta, índice 1)
   const secondColArcherCard = page.locator('#cols .col').nth(1).locator('.card').nth(1);
+  await secondColArcherCard.scrollIntoViewIfNeeded();
   await secondColArcherCard.click({ force: true });
   await expect(secondColArcherCard).toHaveClass(/sel/, { timeout: 2000 });
   

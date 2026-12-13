@@ -11,7 +11,8 @@ export let Z = 1;
 export let OX = 0;
 export let OY = 0;
 
-export function setDPR(v) { DPR = v; }
+// DPR máximo limitado a 1 para rendimiento móvil (evita renderizado costoso en pantallas de alta densidad)
+export function setDPR(v) { DPR = Math.min(v, 1); }
 export function setZ(v) { Z = v; }
 export function setOX(v) { OX = v; }
 export function setOY(v) { OY = v; }

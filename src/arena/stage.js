@@ -1,11 +1,10 @@
-/** Sistema de escenarios multicapa con fondos animados, parallax y atmósfera gótica */
-import { W, H, FLOOR_Y, clamp, rnd, $ } from './constants.js';
+/** Sistema de escenarios procedurales estilo Blasphemous - sin imágenes externas, 100% canvas */
+import { W, H, FLOOR_Y, clamp, rnd, g } from './constants.js';
 import { STAGES } from './stageData.js';
 import { PAL } from './data.js';
 import { fxe, noise, beep, spark, addFX, SP } from './fx.js';
 import { w, fl, pl } from './state.js';
 import { camShake } from './camera.js';
-import { g, PX, Z } from './constants.js';
 
 // ---- Estado del escenario ----
 export let stageIdx = 0;
@@ -15,10 +14,10 @@ export let stageToast = 0;
 export let stageRounds = 0;
 export let AMB = [];
 
-// Capas de fondo generadas en memoria (far, mid, fog)
+// Capas de fondo generadas proceduralmente (far, mid, ground)
 export let bgLayers = [];
 
-// Partículas de atmósfera gótica
+// Partículas de atmósfera gótica (máx 30 total para móviles)
 export let ASH = [];   // ceniza/polvo flotando
 export let FOG = [];   // neblina baja en el suelo
 
@@ -36,86 +35,37 @@ export const stageFx = {
 };
 
 const stageBtns = [];
-const stageBg = document.getElementById('stage-bg');
 
 export function stageDef() { return STAGES[stageIdx]; }
 
 export function stageRoundBump() { return stageRounds++; }
 
-/** Genera las 3 capas de fondo (far, mid, fog) a partir de la imagen base usando Canvas API */
-function generateBgLayers(def) {
-  const img = new Image();
-  img.src = def.file;
-  // Si ya está cargada, procesar inmediatamente
-  if (img.complete) {
-    processImage(img, def);
-  } else {
-    img.onload = () => processImage(img, def);
-    img.onerror = () => {
-      console.warn('[stage] Error cargando fondo, usando fallback:', def.file);
-      createFallbackLayers(def);
-    };
-  }
-}
-
-function processImage(srcImg, def) {
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
-  ctx.imageSmoothingEnabled = false;
-  // Dibujar imagen base escalada
-  ctx.drawImage(srcImg, 0, 0, W, H);
-  const baseData = ctx.getImageData(0, 0, W, H);
-
-  // ---- Capa FAR: elementos lejanos (cielo, montañas distantes) ----
-  // Tomar la mitad superior, desaturar, oscurecer, blur ligero
+/** Genera las capas de fondo proceduralmente (sin cargar imágenes) */
+export function generateBgLayers(def) {
+  // ---- Capa FAR: cielo oscuro con luna/eclipse y arquitectura distante ----
   const farCanvas = document.createElement('canvas');
   farCanvas.width = W;
   farCanvas.height = H;
   const farCtx = farCanvas.getContext('2d');
   farCtx.imageSmoothingEnabled = false;
-  // Dibujar solo la parte superior con escala vertical
-  farCtx.drawImage(srcImg, 0, 0, srcImg.width, srcImg.height * 0.6, 0, 0, W, H * 0.7);
-  // Aplicar tintado frío/oscuro para profundidad
-  const farData = farCtx.getImageData(0, 0, W, H);
-  for (let i = 0; i < farData.data.length; i += 4) {
-    const r = farData.data[i], g_ = farData.data[i+1], b = farData.data[i+2], a = farData.data[i+3];
-    // Desaturar y empujar a tonos fríos/oscuros
-    const lum = (r + g_ + b) / 3;
-    farData.data[i]   = Math.min(255, lum * 0.5 + 20);     // R
-    farData.data[i+1] = Math.min(255, lum * 0.45 + 15);    // G
-    farData.data[i+2] = Math.min(255, lum * 0.6 + 30);     // B (más azul)
-    farData.data[i+3] = a;
-  }
-  farCtx.putImageData(farData, 0, 0);
+  drawFarLayer(farCtx, def);
 
-  // ---- Capa MID: la imagen original (arquitectura, suelo) ----
+  // ---- Capa MID: arquitectura gótica media (torres, arcos, campanarios) ----
   const midCanvas = document.createElement('canvas');
   midCanvas.width = W;
   midCanvas.height = H;
   const midCtx = midCanvas.getContext('2d');
   midCtx.imageSmoothingEnabled = false;
-  midCtx.drawImage(srcImg, 0, 0, W, H);
+  drawMidLayer(midCtx, def);
 
-  // ---- Capa FOG: neblina baja (gradiente desde suelo) ----
+  // ---- Capa FOG/GROUND: suelo de piedra + neblina baja ----
   const fogCanvas = document.createElement('canvas');
   fogCanvas.width = W;
   fogCanvas.height = H;
   const fogCtx = fogCanvas.getContext('2d');
   fogCtx.imageSmoothingEnabled = false;
-  // Solo la banda inferior ~40% con gradiente de neblina
-  const grad = fogCtx.createLinearGradient(0, H * 0.6, 0, H);
-  // Color de niebla basado en la paleta del escenario
-  const fogColor = hexToRgb(def.col2 || def.col);
-  grad.addColorStop(0, `rgba(${fogColor.r},${fogColor.g},${fogColor.b},0)`);
-  grad.addColorStop(0.3, `rgba(${fogColor.r},${fogColor.g},${fogColor.b},0.08)`);
-  grad.addColorStop(0.6, `rgba(${fogColor.r},${fogColor.g},${fogColor.b},0.18)`);
-  grad.addColorStop(1, `rgba(${fogColor.r},${fogColor.g},${fogColor.b},0.35)`);
-  fogCtx.fillStyle = grad;
-  fogCtx.fillRect(0, H * 0.6, W, H * 0.4);
+  drawFogLayer(fogCtx, def);
 
-  // Guardar capas
   bgLayers = [
     { img: farCanvas, key: 'far', speed: 0.18, offsetX: 0, offsetY: 0, visible: true },
     { img: midCanvas, key: 'mid', speed: 0.55, offsetX: 0, offsetY: 0, visible: true },
@@ -123,43 +73,213 @@ function processImage(srcImg, def) {
   ];
 }
 
-function createFallbackLayers(def) {
-  // Fallback por si falla la carga de imagen: gradientes simples
-  const keys = ['far', 'mid', 'fog'];
-  const speeds = [0.18, 0.55, 0.02];
-  const colors = [
-    hexToRgb(def.col),       // far
-    hexToRgb(def.col2),      // mid
-    hexToRgb(def.col2)       // fog
-  ];
-  bgLayers = keys.map((key, i) => {
-    const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingEnabled = false;
-    if (key === 'far') {
-      const grad = ctx.createLinearGradient(0, 0, 0, H);
-      grad.addColorStop(0, `rgba(${colors[i].r},${colors[i].g},${colors[i].b},0.15)`);
-      grad.addColorStop(1, `rgba(0,0,0,0.4)`);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
-    } else if (key === 'mid') {
-      const grad = ctx.createLinearGradient(0, 0, 0, H);
-      grad.addColorStop(0, `rgba(${colors[i].r},${colors[i].g},${colors[i].b},0.25)`);
-      grad.addColorStop(0.5, `rgba(${colors[i].r},${colors[i].g},${colors[i].b},0.15)`);
-      grad.addColorStop(1, `rgba(0,0,0,0.3)`);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
-    } else {
-      const grad = ctx.createLinearGradient(0, H * 0.6, 0, H);
-      grad.addColorStop(0, `rgba(${colors[i].r},${colors[i].g},${colors[i].b},0)`);
-      grad.addColorStop(1, `rgba(${colors[i].r},${colors[i].g},${colors[i].b},0.35)`);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, H * 0.6, W, H * 0.4);
+function drawFarLayer(ctx, def) {
+  // Cielo degradado oscuro
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.7);
+  const baseR = parseInt(def.col.slice(1, 3), 16);
+  const baseG = parseInt(def.col.slice(3, 5), 16);
+  const baseB = parseInt(def.col.slice(5, 7), 16);
+  skyGrad.addColorStop(0, `rgba(${Math.max(0, baseR - 80)},${Math.max(0, baseG - 80)},${Math.max(0, baseB - 60)},1)`);
+  skyGrad.addColorStop(0.4, `rgba(${Math.max(0, baseR - 40)},${Math.max(0, baseG - 40)},${Math.max(0, baseB - 30)},1)`);
+  skyGrad.addColorStop(1, '#05030c');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, H * 0.7);
+
+  // Luna / Eclipse central
+  const cx = def.focus[0] * W;
+  const cy = def.focus[1] * H;
+  const moonR = 38;
+  
+  if (def.key === 'eclipse-volcan') {
+    // Eclipse: luna negra con corona carmesí
+    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, moonR + 12);
+    grad.addColorStop(0, '#1a0810');
+    grad.addColorStop(0.6, '#0a0408');
+    grad.addColorStop(0.85, '#2a0a12');
+    grad.addColorStop(1, 'rgba(255,90,40,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(cx - moonR - 12, cy - moonR - 12, (moonR + 12) * 2, (moonR + 12) * 2);
+    // Corona del eclipse
+    ctx.strokeStyle = '#ff5a1a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, moonR + 4, moonR + 4, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    // Luna normal pálida
+    const grad = ctx.createRadialGradient(cx - 8, cy - 8, 0, cx - 8, cy - 8, moonR);
+    grad.addColorStop(0, '#fff8e8');
+    grad.addColorStop(0.4, '#e8d8b8');
+    grad.addColorStop(1, '#a89878');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, moonR, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Siluetas de arquitectura lejana (múltiples capas para profundidad)
+  drawDistantArchitecture(ctx, def, 3);
+}
+
+function drawMidLayer(ctx, def) {
+  // Arquitectura gótica media (más detallada)
+  drawDistantArchitecture(ctx, def, 2);
+  
+  // Detalles: gárgolas, cruces, ventanas
+  drawGothicDetails(ctx, def);
+}
+
+function drawFogLayer(ctx, def) {
+  // Suelo de piedra
+  const groundGrad = ctx.createLinearGradient(0, FLOOR_Y - 20, 0, H);
+  groundGrad.addColorStop(0, '#1a1218');
+  groundGrad.addColorStop(0.3, '#120a10');
+  groundGrad.addColorStop(1, '#080406');
+  ctx.fillStyle = groundGrad;
+  ctx.fillRect(0, FLOOR_Y - 20, W, H - FLOOR_Y + 20);
+
+  // Textura de losas de piedra (líneas sutiles)
+  ctx.strokeStyle = 'rgba(80,50,60,0.15)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 32) {
+    ctx.beginPath();
+    ctx.moveTo(x, FLOOR_Y - 20);
+    ctx.lineTo(x + rnd(-4, 4), H);
+    ctx.stroke();
+  }
+  for (let y = FLOOR_Y; y < H; y += 28) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y + rnd(-3, 3));
+    ctx.stroke();
+  }
+
+  // Neblina baja (gradiente desde el suelo)
+  const fogColor = hexToRgb(def.col2 || def.col);
+  const fogGrad = ctx.createLinearGradient(0, H * 0.6, 0, H);
+  fogGrad.addColorStop(0, `rgba(${fogColor.r},${fogColor.g},${fogColor.b},0)`);
+  fogGrad.addColorStop(0.3, `rgba(${fogColor.r},${fogColor.g},${fogColor.b},0.06)`);
+  fogGrad.addColorStop(0.6, `rgba(${fogColor.r},${fogColor.g},${fogColor.b},0.12)`);
+  fogGrad.addColorStop(1, `rgba(${fogColor.r},${fogColor.g},${fogColor.b},0.22)`);
+  ctx.fillStyle = fogGrad;
+  ctx.fillRect(0, H * 0.6, W, H * 0.4);
+}
+
+function drawDistantArchitecture(ctx, def, layer) {
+  // layer 3 = far (más simple), 2 = mid (más detalle)
+  const baseY = layer === 3 ? H * 0.55 : FLOOR_Y - 10;
+  const color = layer === 3 ? '#0d0610' : '#150a12';
+  const accentColor = def.key === 'eclipse-volcan' ? '#3a1014' : 
+                     def.key === 'rios-lava' ? '#3a1408' :
+                     def.key === 'canon-atardecer' ? '#3a2408' : '#1a0a2a';
+  
+  // Torres principales
+  const towerCount = layer === 3 ? 4 : 6;
+  for (let i = 0; i < towerCount; i++) {
+    const x = (i + 0.5) * (W / towerCount) + (layer === 3 ? 0 : rnd(-20, 20));
+    const h = layer === 3 ? rnd(80, 140) : rnd(100, 180);
+    const w = layer === 3 ? rnd(28, 40) : rnd(32, 48);
+    const towerX = Math.round(x - w / 2);
+    const towerY = Math.round(baseY - h);
+    
+    // Cuerpo de la torre
+    ctx.fillStyle = color;
+    ctx.fillRect(towerX, towerY, w, h);
+    
+    // Techo puntiagudo
+    ctx.fillStyle = accentColor;
+    ctx.beginPath();
+    ctx.moveTo(towerX - 4, towerY);
+    ctx.lineTo(towerX + w / 2, towerY - rnd(18, 30));
+    ctx.lineTo(towerX + w + 4, towerY);
+    ctx.fill();
+    
+    // Ventanas/ventanales
+    ctx.fillStyle = '#080408';
+    const winCount = layer === 3 ? 2 : 3;
+    for (let j = 0; j < winCount; j++) {
+      const wx = towerX + 4 + (j % 2) * (w - 16);
+      const wy = towerY + 12 + j * 30;
+      if (wy < towerY + h - 20) {
+        ctx.fillRect(wx, wy, 6, 10);
+        // Marco de ventana
+        ctx.strokeStyle = '#2a1a2a';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(wx - 1, wy - 1, 8, 12);
+      }
     }
-    return { img: canvas, key, speed: speeds[i], offsetX: 0, offsetY: 0, visible: true };
-  });
+    
+    // Detalles extra en capa media
+    if (layer === 2) {
+      // Almenas
+      ctx.fillStyle = accentColor;
+      for (let k = 0; k < 4; k++) {
+        const bx = towerX + k * (w / 4);
+        ctx.fillRect(Math.round(bx), towerY - 2, 4, 8);
+      }
+      // Cruz en la torre más alta
+      if (i === Math.floor(towerCount / 2)) {
+        ctx.strokeStyle = '#4a2a3a';
+        ctx.lineWidth = 2;
+        const crossX = towerX + w / 2;
+        const crossY = towerY - 10;
+        ctx.beginPath();
+        ctx.moveTo(crossX, crossY - 14);
+        ctx.lineTo(crossX, crossY + 2);
+        ctx.moveTo(crossX - 8, crossY - 6);
+        ctx.lineTo(crossX + 8, crossY - 6);
+        ctx.stroke();
+      }
+    }
+  }
+  
+  // Arcos y puentes conectando (solo capa media)
+  if (layer === 2) {
+    ctx.strokeStyle = '#2a1a2a';
+    ctx.lineWidth = 3;
+    for (let i = 0; i < towerCount - 1; i++) {
+      const x1 = (i + 0.5) * (W / towerCount) + rnd(-20, 20);
+      const x2 = (i + 1.5) * (W / towerCount) + rnd(-20, 20);
+      const y = baseY - rnd(30, 60);
+      ctx.beginPath();
+      ctx.moveTo(Math.round(x1), Math.round(y));
+      ctx.quadraticCurveTo(Math.round((x1 + x2) / 2), Math.round(y - rnd(15, 30)), Math.round(x2), Math.round(y));
+      ctx.stroke();
+      
+      // Columna central del arco
+      ctx.fillStyle = '#1a0a12';
+      ctx.fillRect(Math.round((x1 + x2) / 2) - 3, Math.round(y), 6, FLOOR_Y - y);
+    }
+  }
+}
+
+function drawGothicDetails(ctx, def) {
+  // Gárgolas en esquinas
+  ctx.fillStyle = '#0a0408';
+  for (let i = 0; i < 8; i++) {
+    const x = rnd(20, W - 20);
+    const y = rnd(H * 0.3, FLOOR_Y - 40);
+    const size = rnd(4, 8);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - size, y + size * 1.5);
+    ctx.lineTo(x + size, y + size * 1.5);
+    ctx.fill();
+  }
+  
+  // Cruces dispersas
+  ctx.strokeStyle = '#2a1a2a';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 5; i++) {
+    const x = rnd(40, W - 40);
+    const y = rnd(H * 0.25, FLOOR_Y - 60);
+    ctx.beginPath();
+    ctx.moveTo(x, y - 8);
+    ctx.lineTo(x, y + 4);
+    ctx.moveTo(x - 6, y - 2);
+    ctx.lineTo(x + 6, y - 2);
+    ctx.stroke();
+  }
 }
 
 function hexToRgb(hex) {
@@ -168,40 +288,22 @@ function hexToRgb(hex) {
   return { r: (bigint >> 16) & 255, g: (bigint >> 8) & 255, b: bigint & 255 };
 }
 
-export function setStageBg(def) { loadStageBg(def); }
+// loadStageBg ahora solo genera las capas procedurales (ya no carga imagen DOM)
 export function loadStageBg(def) {
-  if (!stageBg) return;
-  if (stageBg.dataset.stage === def.key) return;
-  stageBg.dataset.stage = def.key;
-  stageBg.classList.remove('on');
-  const show = () => stageBg.classList.add('on');
-  stageBg.onload = show;
-  stageBg.onerror = show;
-  stageBg.src = def.file;
-  if (stageBg.complete) show();
-  // Generar capas parallax en memoria
   generateBgLayers(def);
 }
 
-export function updateStageBg() {
-  // Mantener compatibilidad con el DOM img existente (por si se usa en menús)
-  if (!stageBg) return;
-  const off = clamp(stageFocus - W / 2, -W * .28, W * .28);
-  const limX = innerWidth * .024, limY = innerHeight * .024;
-  const panX = clamp((off * .10 + stageFx.kx * .95 + Math.sin(fl * .2 + 1.7) * 2.2) * Z, -limX, limX);
-  const panY = clamp((stageFx.ky * .85 + Math.sin(fl * .14) * 1.5) * Z, -limY, limY);
-  const zoom = 1.06 + Math.min(.05, (stageFx.flash || 0) * .06);
-  stageBg.style.transform = `translate3d(${panX.toFixed(1)}px,${panY.toFixed(1)}px,0) scale(${zoom.toFixed(3)})`;
-}
+// Compatibilidad: no-op (ya no usamos <img> en pelea.html)
+export function updateStageBg() {}
+
+export function setStageBg(def) { loadStageBg(def); }
 
 /** Actualiza offsets de parallax basados en posición de cámara */
 export function updateBgParallax(cam) {
   for (const layer of bgLayers) {
     if (!layer.visible) continue;
-    // Offset objetivo basado en cámara * velocidad de parallax
     const targetX = -cam.x * layer.speed;
     const targetY = -cam.y * layer.speed * 0.5;
-    // Suavizado exponencial
     layer.offsetX += (targetX - layer.offsetX) * 0.12;
     layer.offsetY += (targetY - layer.offsetY) * 0.12;
   }
@@ -213,10 +315,8 @@ export function drawBgParallax() {
   g.imageSmoothingEnabled = false;
   for (const layer of bgLayers) {
     if (!layer.visible || !layer.img) continue;
-    // Dibujar con offset, tileado horizontal para cubrir movimiento de cámara
     const x = Math.floor(layer.offsetX);
     const y = Math.floor(layer.offsetY);
-    // Dibujar 3 veces para cubrir desplazamiento horizontal
     g.drawImage(layer.img, x - W, y, W, H);
     g.drawImage(layer.img, x, y, W, H);
     g.drawImage(layer.img, x + W, y, W, H);
@@ -238,10 +338,12 @@ function makeAmb(def) {
 
 export function resetAmbient(def) {
   AMB = [];
-  for (let i = 0; i < (def.ambCount || 50); i++) AMB.push(makeAmb(def));
-  // Inicializar ceniza (ASH) - partículas más ligeras que suben
+  // Reducido a ambCount (máx 30) para móviles
+  for (let i = 0; i < (def.ambCount || 30); i++) AMB.push(makeAmb(def));
+  
+  // Ceniza (ASH) - máx 20 partículas
   ASH = [];
-  for (let i = 0; i < (def.ambCount || 50) * 0.6; i++) {
+  for (let i = 0; i < Math.min(20, (def.ambCount || 30) * 0.6); i++) {
     ASH.push({
       x: rnd(0, W), y: rnd(FLOOR_Y, H),
       vx: rnd(-8, 8), vy: rnd(-15, -4),
@@ -252,9 +354,10 @@ export function resetAmbient(def) {
       sp: rnd(0.3, 0.8)
     });
   }
-  // Inicializar neblina baja (FOG) - partículas cerca del suelo
+  
+  // Neblina baja (FOG) - máx 15 partículas
   FOG = [];
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 15; i++) {
     FOG.push({
       x: rnd(0, W), y: rnd(FLOOR_Y - 20, FLOOR_Y + 40),
       vx: rnd(-12, 12), vy: rnd(-2, 2),
@@ -353,11 +456,9 @@ export function updateAmbient(dt, def) {
   for (const p of ASH) {
     const wind = (def.key === 'canon-atardecer' ? Math.sin(fl * .7 + p.ph) * 12 : 0) + (stageFx.gust * 30 * (stageFx.gustDir || 1));
     p.vx += (wind - p.vx) * Math.min(1, dt * 0.8);
-    p.vy += (-6 - p.vy) * Math.min(1, dt * 0.5); // tendencia a subir
+    p.vy += (-6 - p.vy) * Math.min(1, dt * 0.5);
     p.x += p.vx * dt; p.y += p.vy * dt;
-    // Oscilación lateral suave
     p.x += Math.sin(fl * p.sp + p.ph) * 0.5;
-    // Reciclar si sale de pantalla
     if (p.y < -10) { p.y = H + 10; p.x = rnd(0, W); p.a = rnd(0.15, 0.45); }
     if (p.x < -10) p.x = W + 10; else if (p.x > W + 10) p.x = -10;
   }
@@ -368,9 +469,7 @@ export function updateAmbient(dt, def) {
     p.vx += (wind - p.vx) * Math.min(1, dt * 0.6);
     p.vy += (Math.sin(fl * 0.8 + p.ph) * 1.5 - p.vy) * Math.min(1, dt * 0.4);
     p.x += p.vx * dt; p.y += p.vy * dt;
-    // Oscilación vertical lenta
     p.y += Math.sin(fl * p.sp * 0.5 + p.ph) * 0.3;
-    // Mantener cerca del suelo
     if (p.y < FLOOR_Y - 30) p.y = FLOOR_Y - 30;
     if (p.y > FLOOR_Y + 50) p.y = FLOOR_Y + 50;
     if (p.x < -p.size) p.x = W + p.size; else if (p.x > W + p.size) p.x = -p.size;
@@ -384,7 +483,6 @@ export function pushAmbient(x, y, force, radius) {
     const d = Math.sqrt(d2) || 1, f = force * (1 - d / radius);
     p.vx += dx / d * f; p.vy += dy / d * f;
   }
-  // También empujar ceniza y neblina con más fuerza
   for (const p of ASH) {
     const dx = p.x - x, dy = p.y - y, d2 = dx * dx + dy * dy;
     if (d2 > radius * radius * 1.5) continue;
@@ -399,7 +497,6 @@ export function pushAmbient(x, y, force, radius) {
   }
 }
 
-// Reacción de escenario: la usan ataques, proyectiles, golpes fuertes y ultimates.
 export function triggerStageReaction({ type = 'hit', x = W / 2, y = H / 2, color = null, intensity = 1, dir = 0 } = {}) {
   if (!isFinite(x) || !isFinite(y)) return;
   const def = stageDef();
@@ -408,7 +505,6 @@ export function triggerStageReaction({ type = 'hit', x = W / 2, y = H / 2, color
   const n = Math.min(28, Math.round(2 + intensity * 5));
   for (let i = 0; i < n; i++) {
     const a = rnd(0, 6.283), s = rnd(18, 50 + intensity * 45), pal = color ? [color] : def.ambCols;
-    // Limitar SP para evitar saturación
     if (SP.length >= 500) SP.shift();
     SP.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 18, l: rnd(.22, .6), c: pal[(Math.random() * pal.length) | 0], g: 90 });
   }
@@ -417,10 +513,8 @@ export function triggerStageReaction({ type = 'hit', x = W / 2, y = H / 2, color
     const pw = intensity * (type === 'ultimate' ? 26 : type === 'impact' ? 15 : 10);
     stageFx.kvx += Math.cos(dir) * pw; stageFx.kvy += Math.sin(dir) * pw;
     stageFx.flash = Math.max(stageFx.flash, Math.min(.5, (type === 'ultimate' ? .5 : .2) * intensity));
-    // Shake de cámara direccional
     camShake(pw * 0.8, dir, type === 'ultimate' ? 0.5 : 0.3);
   }
-  // Tinte ambiental para ataques especiales/ultimates (estilo Blasphemous)
   if (type === 'ultimate' || type === 'special' || intensity >= 2) {
     const tintColor = color ? hexToRgb(color) : hexToRgb(def.col2);
     stageFx.tint = { r: tintColor.r, g: tintColor.g, b: tintColor.b, a: 0.35 * Math.min(1, intensity), t: type === 'ultimate' ? 0.8 : 0.4 };
@@ -466,10 +560,9 @@ export function updateStage(dt) {
   stageFx.wave = Math.max(0, stageFx.wave - dt * 1.4); stageFx.gust = Math.max(0, stageFx.gust - dt * 1.2);
   stageFx.flick = Math.max(0, stageFx.flick - dt * 1.05); stageFx.fog = Math.max(0, stageFx.fog - dt * 1.1);
   stageToast = Math.max(0, stageToast - dt); stageFx.autoT -= dt;
-  // Desvanecer tinte ambiental
   if (stageFx.tint.t > 0) {
     stageFx.tint.t = Math.max(0, stageFx.tint.t - dt);
-    stageFx.tint.a = Math.max(0, stageFx.tint.t) * 0.35; // proporcional al tiempo restante
+    stageFx.tint.a = Math.max(0, stageFx.tint.t) * 0.35;
   }
   if (stageFx.autoT <= 0) { stageFx.autoT = rnd(3.5, 8); autoStageFx(def); }
   if (def.key === 'rios-lava') stageFx.glow = Math.max(stageFx.glow, .06 + .04 * Math.sin(fl * 1.6));
@@ -480,7 +573,7 @@ export function updateStage(dt) {
   updateStageBg();
 }
 
-// ---- Dibujo de overlays de escenario ----
+// ---- Dibujo de overlays de escenario (mismos efectos visuales, sin imagen base) ----
 function drawEclipseOverlay(def) {
   const cx = def.focus[0] * W, cy = def.focus[1] * H, pu = .09 + .05 * Math.sin(fl * 1.3);
   const gr = g.createRadialGradient(cx, cy, 2, cx, cy, 120);
@@ -507,7 +600,7 @@ function drawCanonOverlay(def) {
   gr.addColorStop(0, `rgba(255,225,140,${sh + .18})`); gr.addColorStop(.35, `rgba(255,170,60,${sh * .6})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.fillRect(cx - 180, cy - 180, 360, 360);
   g.save(); for (let i = 0; i < 8; i++) { g.globalAlpha = .08; g.fillStyle = def.col2; const x = ((fl * (12 + i * 3) + i * 97) % (W + 120)) - 60; g.fillRect(x, H * .35 + i * 18, 40 + i * 5, 1); }
-  if (stageFx.gust > 0) { g.globalAlpha = Math.min(.6, stageFx.gust * .5); g.fillStyle = def.col2; for (let i = 0; i < 22; i++) { const y = H * .48 + ((i * 53) % (H * .4)), x = ((fl * 140 * stageFx.gustDir + i * 67) % (W + 180)) - 90; g.fillRect(x, y, 18 + (i % 4) * 14, 1); } } g.restore();
+  if (stageFx.gust > 0) { g.globalAlpha = Math.min(.6, stageFx.gust * .5); g.fillStyle = def.col2; for (let i = 0; i < 22; i++) { const y = H * .48 + ((i * 53) % (H * .4)), x = ((fl * 140 * stageFx.gustDir + i * 67) % (W + 180)) - 90; g.fillRect(x, y, 18 + (i % 4) * 14, 1); } }
   if (stageFx.gust > .2) { g.save(); g.globalAlpha = stageFx.gust * .22; g.strokeStyle = def.col2; g.lineWidth = 2; const u = 1 - stageFx.gust; g.beginPath(); g.ellipse(stageFx.gustX, H * .65, 120 + u * 200, 12 + u * 20, 0, 0, 6.283); g.stroke(); g.restore(); }
 }
 
@@ -537,12 +630,12 @@ export function drawStageOverlay() {
 export function drawAsh(front) {
   g.save(); g.imageSmoothingEnabled = false;
   for (const p of ASH) {
-    if ((p.y > FLOOR_Y) !== front) continue; // separar por delante/detrás del suelo
+    if ((p.y > FLOOR_Y) !== front) continue;
     const tw = 0.7 + 0.3 * Math.sin(fl * p.sp * 2 + p.ph);
     const s = Math.max(1, Math.round(p.size));
     g.globalAlpha = p.a * tw * (front ? 0.5 : 0.8);
     g.fillStyle = p.c;
-    g.fillRect(Math.round(p.x / PX) * PX, Math.round(p.y / PX) * PX, s, s);
+    g.fillRect(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2, s, s);
   }
   g.restore();
 }
@@ -551,14 +644,12 @@ export function drawAsh(front) {
 export function drawFog() {
   g.save(); g.imageSmoothingEnabled = false;
   for (const p of FOG) {
-    // Alpha basado en altura: más opaco cerca del suelo
     const heightFactor = 1 - Math.max(0, (p.y - (FLOOR_Y - 20)) / 70);
     const tw = 0.6 + 0.4 * Math.sin(fl * p.sp + p.ph);
     const s = Math.max(4, Math.round(p.size));
     g.globalAlpha = p.a * tw * heightFactor;
     g.fillStyle = p.c;
-    // Dibujar como rectángulo horizontal alargado para efecto de niebla
-    g.fillRect(Math.round(p.x / PX) * PX, Math.round(p.y / PX) * PX, s * 2, Math.max(1, s / 3));
+    g.fillRect(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2, s * 2, Math.max(1, s / 3));
   }
   g.restore();
 }
@@ -569,12 +660,11 @@ export function drawAmbient(front) {
     if ((p.depth >= .68) !== front) continue;
     const tw = .65 + .35 * Math.sin(fl * p.sp * 2 + p.ph), s = Math.max(1, Math.round(p.size));
     g.globalAlpha = p.a * tw * (front ? .6 : 1); g.fillStyle = p.c;
-    g.fillRect(Math.round(p.x / PX) * PX, Math.round(p.y / PX) * PX, s, s);
+    g.fillRect(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2, s, s);
   }
   g.restore();
 }
 
-/** Aplica tinte ambiental (screen/overlay) para ataques especiales */
 export function drawAmbientTint() {
   if (stageFx.tint.a > 0 && stageFx.tint.t > 0) {
     g.save();
@@ -592,7 +682,6 @@ export function drawStageTitle() {
   T(def.name, W / 2, 92, 9, def.col2); g.restore();
 }
 
-// Helper para dibujo de partículas del escenario
-function dot(x, y, c) { g.fillStyle = c; g.fillRect(Math.round(x / PX) * PX, Math.round(y / PX) * PX, PX, PX); }
+function dot(x, y, c) { g.fillStyle = c; g.fillRect(Math.round(x / 2) * 2, Math.round(y / 2) * 2, 2, 2); }
 
 export function T(s, x, y, sz, col, al) { g.font = sz + "px 'Press Start 2P',monospace"; g.textAlign = al || 'center'; g.fillStyle = '#000'; g.fillText(s, x + 2, y + 2); g.fillStyle = col || '#fff'; g.fillText(s, x, y); }

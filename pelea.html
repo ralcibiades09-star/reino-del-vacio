@@ -6,11 +6,6 @@
 <style>
 html,body{margin:0;height:100%;background:#000;color:#e8e0ff;font:10px 'Press Start 2P',monospace;overflow:hidden;user-select:none}
 canvas#c{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;image-rendering:pixelated;background:transparent;touch-action:none;z-index:1;pointer-events:none}
-/* Fondo animado real (GIF) detrás del canvas transparente. */
-#stage-bg{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;object-fit:cover;object-position:center;
- image-rendering:pixelated;pointer-events:none;z-index:-1;transform-origin:50% 50%;will-change:transform;
- opacity:0;transition:opacity .45s ease;background:#07050d}
-#stage-bg.on{opacity:1}
 #tc{position:fixed;inset:0;pointer-events:none;z-index:40}
 #tc .b{--o:1;position:absolute;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;border-radius:50%;
  border:3px solid #ffffffaa;color:#fff;text-shadow:1px 1px 0 #000;text-align:center;line-height:1.3;-webkit-tap-highlight-color:transparent;
@@ -24,8 +19,6 @@ canvas#c{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;imag
 body.touch #ub{right:50%;transform:translateX(50%);bottom:6px}
 body.touch.portrait #ub{right:8px;transform:none;bottom:auto;top:6px}
 .nofight #ub,.nofight #tc{display:none}
-/* Ocultar menú durante la pelea (cuando body NO tiene .nofight) */
-body:not(.nofight) #menu{display:none!important}
 .tedit #tc{display:block!important}
 .tedit #tc .b,.tedit #joy{outline:2px dashed #ffd86b;opacity:1!important;cursor:move}
 .tedit #tc .sel{outline:4px solid #fff!important;filter:brightness(1.25)}
@@ -80,7 +73,6 @@ button:active{transform:translateY(4px);box-shadow:none}
 #difficulty button:hover{background:#1a1230;border-color:#b79cff}
 #difficulty button.dif-sel{border-color:#ffd86b;color:#ffd86b;box-shadow:0 3px 0 #000,0 0 14px #ffd86b55}
 </style></head><body>
-<img id="stage-bg" alt="" aria-hidden="true">
 <canvas id="c"></canvas>
 <div id="tc" class="hidden"></div>
 <div id="te" class="hidden"><div><b>ARRASTRA</b> cada botón a donde te quede cómodo · <b>toca</b> uno para cambiarle el tamaño</div>

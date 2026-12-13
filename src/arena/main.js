@@ -124,7 +124,8 @@ $('kbm').onclick = () => TOUCH ? openTE() : ctl.open(); if (TOUCH) $('kbm').text
 
 // ---- Resize handler ----
 function rs() {
-  const newDPR = Math.min(devicePixelRatio || 1, 3);
+  // DPR forzado a 1 para máximo rendimiento en móviles (evita renderizado costoso)
+  const newDPR = 1;
   const vw = innerWidth, vh = innerHeight;
   cv.width = Math.ceil(vw * newDPR); cv.height = Math.ceil(vh * newDPR);
   const portrait = TOUCH && vh > vw * 1.1, ctl = portrait ? Math.min(230, vh * .38) : 0, top = portrait ? 34 : 0;
