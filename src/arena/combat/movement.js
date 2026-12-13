@@ -189,35 +189,31 @@ export function upd(p, o, I, dt) {
   // Animación - velocidad según peso del personaje
   const weight = c.weight || 'medium';
   const animSpeed = weight === 'heavy' ? 0.7 : weight === 'light' ? 1.3 : 1.0;
-  const n = a => M[a].length;
+  const n = a => M[a]?.length || 1;
   if (p.st === 'atk') { const k = p.atk; if (k.type === 'U' && k.t < k.m.su && M.aura) { p.anim = 'aura'; p.fi = 0; } else { p.anim = k.m.a; p.fi = atkFrame(k, n(p.anim)); } }
   else if (p.st === 'walk') { p.anim = 'walk'; p.fi = Math.floor(p.at * 9 * animSpeed); }
   // Animación de dash
   else if (p.st === 'dash') { p.anim = M.dash ? 'dash' : 'run'; p.fi = Math.floor(p.at * 16 * animSpeed) % n('dash'); }
-  else if (p.st === 'bdash') { p.anim = 'dodge'; p.fi = clamp(Math.floor(p.t / .3 * n('dodge')), 0, n('dodge') - 1); }
+  else if (p.st === 'bdash') { p.anim = 'dash'; p.fi = clamp(Math.floor(p.t / .3 * n('dash')), 0, n('dash') - 1); }
   else if (p.st === 'run') { p.anim = 'run'; p.fi = Math.floor(p.at * 14 * animSpeed) % n('run'); }
   else if (p.st === 'jump') { p.anim = 'jump'; p.fi = clamp(Math.floor((1 - (p.vy + 430) / 860) * n('jump')), 0, n('jump') - 1); }
-  // Animación de bloqueo (entrada + hold)
+  // Animación de bloqueo (entrada + hold) - usa 'block' y 'idle' como fallback
   else if (p.st === 'block' || p.st === 'ablock') {
-    const bs = M.block_start;
-    if (bs && p.t < bs.length * 0.08) { p.anim = 'block_start'; p.fi = Math.min(p.fi, bs.length - 1); }
-    else { p.anim = M.block_hold ? 'block_hold' : (M.crouch ? 'crouch' : 'dodge'); p.fi = Math.floor(p.at * 4) % n(p.anim); }
+    const bs = M.block;
+    if (bs && p.t < bs.length * 0.08) { p.anim = 'block'; p.fi = Math.min(p.fi, bs.length - 1); }
+    else { p.anim = 'block'; p.fi = Math.floor(p.at * 4) % n('block'); }
   }
-  else if (p.st === 'block_break') { p.anim = M.block_break ? 'block_break' : 'hurt'; p.fi = Math.min(Math.floor(p.at * 10), n('block_break') - 1); }
-  else if (p.st === 'rcv') { p.anim = 'dodge'; p.fi = clamp(Math.floor(p.t / .4 * n('dodge')), 0, n('dodge') - 1); }
+  else if (p.st === 'block_break') { p.anim = 'hurt'; p.fi = Math.min(Math.floor(p.at * 10), n('hurt') - 1); }
+  else if (p.st === 'rcv') { p.anim = 'dash'; p.fi = clamp(Math.floor(p.t / .4 * n('dash')), 0, n('dash') - 1); }
   else if (p.st === 'win') { [p.anim, p.fi] = winPose(p, c.V); winFx(p, dt); }
-  // Animación de hurt diferenciada por tipo de daño
+  // Animación de hurt - usa solo 'hurt' y 'down'
   else if (p.st === 'hurt') {
-    const ht = p.hurtType || 'light';
-    const animName = ht === 'heavy' && M.hurt_heavy ? 'hurt_heavy' : ht === 'medium' && M.hurt_medium ? 'hurt_medium' : (M.hurt_light ? 'hurt_light' : (M.hurt ? 'hurt' : 'idle'));
-    p.anim = animName; p.fi = 0;
+    p.anim = 'hurt'; p.fi = 0;
   }
-  else if (p.st === 'launch') { p.anim = M.hurt_heavy ? 'hurt_heavy' : (M.hurt ? 'hurt' : 'jump'); p.fi = Math.min(Math.floor(p.t * 8), n(p.anim) - 1); }
-  else if (p.st === 'down' || p.st === 'ko') { if (M.down1) { p.anim = p.y > 0 ? 'hurt' : p.t < .3 ? 'down1' : 'down2'; p.fi = 0; } else { p.anim = 'jump'; p.fi = n('jump') - 1; } }
+  else if (p.st === 'launch') { p.anim = 'hurt'; p.fi = Math.min(Math.floor(p.t * 8), n('hurt') - 1); }
+  else if (p.st === 'down' || p.st === 'ko') { p.anim = p.y > 0 ? 'hurt' : 'down'; p.fi = 0; }
   else if (p.st === 'getup') {
-    const isFast = p.tcd > 0.4;
-    p.anim = (isFast && M.getup_fast ? 'getup_fast' : isFast === false && M.getup_slow ? 'getup_slow' : (M.crouch ? 'crouch' : 'idle'));
-    p.fi = Math.floor(p.at * (isFast ? 8 : 5)) % n(p.anim);
+    p.anim = 'getup'; p.fi = Math.floor(p.at * 5) % n('getup');
   }
   else { p.anim = 'idle'; p.fi = Math.floor(p.at * 6 * animSpeed); }
 

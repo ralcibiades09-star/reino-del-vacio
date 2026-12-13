@@ -60,7 +60,7 @@ if (q) {
 // Vistas previas con sprites del juego
 async function initPreviews() {
   try {
-    await loadAtlases(['sword', 'archer'], false);
+    await loadAtlases(['sword', 'archer'], 'sprites');
     const S = ATLAS.sword, A = ATLAS.archer;
     const put = (ctx, atlas, x, y, s, flip) => {
       const f = getFrame(atlas === S ? 'sword' : 'archer', 'idle', 0);

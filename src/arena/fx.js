@@ -294,6 +294,45 @@ export function drawFX(f) {
         }
       }
       break; }
+    case 'impact': { // sprite-based impacto
+      const vfx = AT.vfx?.meta?.impact;
+      if (vfx) {
+        const frames = vfx.default || vfx;
+        const fi = Math.min(frames.length - 1, Math.floor(u * frames.length));
+        const frame = frames[fi];
+        g.save();
+        g.translate(Math.round(x), Math.round(y));
+        g.scale(f.s || 1, f.s || 1);
+        g.globalAlpha = 1 - u * 0.5;
+        g.drawImage(AT.vfx.img, frame.x, frame.y, frame.w, frame.h, -frame.ax, -frame.ay, frame.w, frame.h);
+        g.restore();
+      } else {
+        // fallback procedural
+        disc(x, y, (8 + 12 * s) * (1 - u * 2), '#fff');
+      }
+      break; }
+    case 'explosion': { // sprite-based explosión
+      const vfx = AT.vfx?.meta?.explosion;
+      if (vfx) {
+        const frames = vfx.default || vfx;
+        const fi = Math.min(frames.length - 1, Math.floor(u * frames.length));
+        const frame = frames[fi];
+        g.save();
+        g.translate(Math.round(x), Math.round(y));
+        g.scale(f.s || 1, f.s || 1);
+        g.globalAlpha = 1 - u * 0.3;
+        g.drawImage(AT.vfx.img, frame.x, frame.y, frame.w, frame.h, -frame.ax, -frame.ay, frame.w, frame.h);
+        g.restore();
+      } else {
+        // fallback procedural (boom)
+        const r = (12 + 17 * s) * (1 - Math.pow(1 - Math.min(1, u * 1.7), 3)), inn = 1 - u;
+        if (u < .85) disc(x, y, r, '#4a2230', u > .35);
+        if (u < .75) disc(x, y, r * .88, '#c8300a', u > .55);
+        if (u < .6) disc(x, y, r * .68, '#ff7a1a');
+        if (u < .45) disc(x, y, r * .46 * inn * 1.6, '#ffc83d');
+        if (u < .3) disc(x, y, r * .28 * (1 - u * 3), '#ffffff');
+      }
+      break; }
   }
 }
 

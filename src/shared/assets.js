@@ -6,19 +6,19 @@ export const TEXTURES = {};
 export const FRAME_CACHE = new Map();
 
 /** Carga una imagen y su meta JSON */
-export async function loadAtlas(key, pxVariant = false) {
-  const suffix = pxVariant ? '_px' : '';
+export async function loadAtlas(key, variant = 'sprites') {
+  const path = variant === 'px' ? `assets/${key}_px` : `sprites/${key}`;
   const [img, meta] = await Promise.all([
-    loadImage(`assets/${key}${suffix}.png`),
-    loadJSON(`assets/${key}${suffix}.json`),
+    loadImage(`${path}.png`),
+    loadJSON(`${path}.json`),
   ]);
   ATLAS[key] = { img, meta };
   return ATLAS[key];
 }
 
 /** Carga múltiples atlas en paralelo */
-export async function loadAtlases(keys, pxVariant = false) {
-  await Promise.all(keys.map(k => loadAtlas(k, pxVariant)));
+export async function loadAtlases(keys, variant = 'sprites') {
+  await Promise.all(keys.map(k => loadAtlas(k, variant)));
 }
 
 /** Carga una imagen */
@@ -96,7 +96,7 @@ export function getAnimFrame(cls, anim, time, duration, loop = true) {
 export async function preloadCritical() {
   // Fuentes
   await document.fonts.ready;
-  // Atlas base para menús
-  await loadAtlases(['sword', 'archer', 'fan', 'chain', 'staff'], false);
-  await loadAtlases(['sword', 'archer', 'fan', 'chain', 'staff'], true);
+  // Atlas base para menús (nuevos spritesheets en public/sprites/)
+  await loadAtlases(['sword', 'archer', 'fan', 'chain'], 'sprites');
+  // VFX se cargan bajo demanda desde sprites/vfx/
 }
